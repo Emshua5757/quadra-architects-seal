@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE ARCHITECT'S SEAL: QUADRA</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-root">
+
+    <!-- ==================== SCREEN 1: TITLE ==================== -->
+    <section id="screen-title" class="screen active">
+      <!-- Layer 1: Clean Background Artwork (separate from title & buttons) -->
+      <div class="title-bg-layer" id="title-bg-layer">
+        <img id="title-bg-img" class="title-bg-img" src="assets/title-bg.jpg" alt="Clockwork sky-city of Quadra" draggable="false" />
+        <div class="title-bg-vignette" aria-hidden="true"></div>
+      </div>
+
+      <!-- Layer 2: Ambient Golden Dust Motes Canvas -->
+      <canvas id="title-demo-canvas"></canvas>
+
+      <!-- Layer 3: Separate Interactive Foreground Elements -->
+      <div class="title-stage" id="title-stage">
+        <!-- Separate Title Emblem Image Element -->
+        <div class="title-logo-wrap" id="title-logo-wrap">
+          <img id="title-logo-img" class="title-logo-img" src="assets/title-logo.png" alt="QUADRA" draggable="false" />
+        </div>
+
+        <!-- Quote & Ornate Geometric Divider -->
+        <div class="title-quote-block">
+          <p class="title-quote" id="title-quote-text">
+            “Every arch, truss, and keystone in Quadra rests upon four vertices.<br />
+            Break the constraint, and the stone forgets its shape.”
+          </p>
+          <div class="title-divider" aria-hidden="true">
+            <span class="div-line"></span>
+            <span class="div-dot"></span>
+            <span class="div-diamond"></span>
+            <span class="div-dot"></span>
+            <span class="div-line"></span>
+          </div>
+        </div>
+
+        <!-- Separate Interactive Hexagonal Gold Buttons -->
+        <div class="title-hex-actions">
+          <button id="btn-start-game" class="quadra-hex-btn hex-primary" type="button">
+            <svg class="hex-frame-svg" viewBox="0 0 360 72" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldPlayGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF5C3" />
+                  <stop offset="28%" stop-color="#F6C95E" />
+                  <stop offset="55%" stop-color="#FFE79A" />
+                  <stop offset="82%" stop-color="#D99B2A" />
+                  <stop offset="100%" stop-color="#FFF0B0" />
+                </linearGradient>
+                <linearGradient id="hexDarkFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="rgba(22, 23, 28, 0.90)" />
+                  <stop offset="100%" stop-color="rgba(12, 13, 17, 0.94)" />
+                </linearGradient>
+              </defs>
+              <polygon class="hex-bg-poly" points="30,3 330,3 356,36 330,69 30,69 4,36" fill="url(#hexDarkFill)" stroke="url(#goldPlayGrad)" stroke-width="3.2" />
+              <polygon class="hex-inner-poly" points="35,10 325,10 346,36 325,62 35,62 14,36" fill="none" stroke="rgba(246, 201, 94, 0.65)" stroke-width="1.2" />
+              <!-- Left & Right Diamond Jewels -->
+              <polygon class="hex-gem" points="24,29 31,36 24,43 17,36" fill="rgba(255, 224, 130, 0.25)" stroke="#FFE79A" stroke-width="1.4" />
+              <polygon class="hex-gem" points="336,29 343,36 336,43 329,36" fill="rgba(255, 224, 130, 0.25)" stroke="#FFE79A" stroke-width="1.4" />
+            </svg>
+            <span class="hex-sheen" aria-hidden="true"></span>
+            <span class="hex-label" id="title-play-label">PLAY</span>
+          </button>
+
+          <button id="btn-open-settings" class="quadra-hex-btn hex-secondary" type="button">
+            <svg class="hex-frame-svg" viewBox="0 0 360 72" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldSettingsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#D8B979" />
+                  <stop offset="50%" stop-color="#9B7A43" />
+                  <stop offset="100%" stop-color="#E4C684" />
+                </linearGradient>
+              </defs>
+              <polygon class="hex-bg-poly" points="30,3 330,3 356,36 330,69 30,69 4,36" fill="url(#hexDarkFill)" stroke="url(#goldSettingsGrad)" stroke-width="2.6" />
+              <polygon class="hex-inner-poly" points="35,10 325,10 346,36 325,62 35,62 14,36" fill="none" stroke="rgba(216, 185, 121, 0.45)" stroke-width="1.1" />
+              <polygon class="hex-gem" points="24,30 30,36 24,42 18,36" fill="rgba(216, 185, 121, 0.2)" stroke="#D8B979" stroke-width="1.3" />
+              <polygon class="hex-gem" points="336,30 342,36 336,42 330,36" fill="rgba(216, 185, 121, 0.2)" stroke="#D8B979" stroke-width="1.3" />
+            </svg>
+            <span class="hex-sheen" aria-hidden="true"></span>
+            <span class="hex-label" id="title-settings-label">SETTINGS</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Fullscreen Toggle on Title Screen -->
+      <button id="btn-title-fullscreen" class="title-fs-btn" type="button" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
+    </section>
+
+    <!-- ==================== SCREEN 2 & 3: PROLOGUE & CAD WORKSTATION ==================== -->
+    <section id="screen-workstation" class="screen">
+      <!-- Top HUD Bar (56px) -->
+      <header class="hud-bar">
+        <div class="hud-left">
+          <button id="btn-hud-chapters" class="icon-btn" title="Chapter Select" aria-label="Chapter Select">☰</button>
+          <div class="stage-meta">
+            <div id="hud-stage-badge" class="stage-badge">ACT I // PARALLELOGRAM PLATE</div>
+            <div id="hud-progress-pips" class="progress-pips"></div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="vero-avatar-mini" id="hud-vero-avatar" aria-hidden="true"></div>
+          <div class="vero-speech-wrap">
+            <span class="vero-name">MASTER VERO</span>
+            <p id="hud-dialogue-text" class="vero-dialogue-line"></p>
+          </div>
+          <button id="btn-hud-hint" class="cad-btn cad-btn-sm cad-btn-ghost" title="Request Hint">? HINT</button>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-hud-fullscreen" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
+          <button id="btn-hud-audio" class="icon-btn" title="Toggle Audio">🔊</button>
+          <button id="btn-open-codex" class="cad-btn cad-btn-sm cad-btn-outline">PROPERTY CODEX</button>
+        </div>
+      </header>
+
+      <!-- Main 3-Panel Drafting Workspace -->
+      <div class="workstation-body" id="workstation-body">
+        <!-- Left Dock: Constraint Modifiers (260px) -->
+        <aside id="left-dock" class="dock dock-left">
+          <div class="dock-header">
+            <span class="dock-title">CONSTRAINT MODIFIERS</span>
+            <span class="dock-tag" id="left-dock-tag">RIGIDITY</span>
+          </div>
+          <div id="sandbox-presets" class="sandbox-presets hidden"></div>
+          <div id="constraint-switches-list" class="switches-list"></div>
+          <div id="cad-tooltip" class="cad-tooltip hidden"></div>
+          <div class="dock-footer-note">
+            <div class="mini-label">ACTIVE SOLVER</div>
+            <div id="active-solver-name" class="active-solver-name">FREE_QUAD</div>
+            <div id="active-solver-desc" class="active-solver-desc"></div>
+          </div>
+        </aside>
+
+        <!-- Center Viewport: 2D CAD Canvas -->
+        <main class="viewport-center">
+          <canvas id="cad-canvas"></canvas>
+
+          <div class="viewport-toolbar">
+            <button id="btn-snap-grid" class="vp-btn" title="Toggle Magnetic Grid Snap">SNAP GRID: OFF</button>
+            <button id="btn-reset-mesh" class="vp-btn" title="Reset Vertices">RESET MESH</button>
+          </div>
+
+          <!-- Prologue Floating Live Readout + Progress CTA -->
+          <div id="prologue-hud" class="prologue-hud hidden">
+            <div id="prologue-live-stats" class="prologue-stats"></div>
+            <div class="prologue-cta-wrap">
+              <div id="prologue-progress-note" class="prologue-note">Drag 2 vertex handles or test instability for 3s…</div>
+              <button id="btn-enter-act1" class="cad-btn cad-btn-emerald hidden">ENTER ACT I: THE AQUEDUCT GATE →</button>
+            </div>
+          </div>
+
+          <!-- Sandbox Return CTA -->
+          <div id="sandbox-banner" class="sandbox-banner hidden">
+            <span>FREE-DRAW CAD SANDBOX // ALL 8 PARAMETRIC STATES UNLOCKED</span>
+            <button id="btn-sandbox-to-victory" class="cad-btn cad-btn-sm cad-btn-outline">BACK TO TELEMETRY</button>
+          </div>
+        </main>
+
+        <!-- Right Dock: Live Inspector & Calibration Terminal (320px) -->
+        <aside id="right-dock" class="dock dock-right">
+          <div class="dock-header">
+            <span class="dock-title" id="right-dock-title">LIVE INSPECTOR</span>
+            <span class="dock-tag" id="right-dock-mode">DISCOVERY</span>
+          </div>
+
+          <!-- Sub-Mode A: Discovery Phase -->
+          <div id="inspector-discovery" class="inspector-scroll">
+            <div class="inspector-section">
+              <div class="sec-heading">SIDES &amp; PERIMETER</div>
+              <div id="table-sides" class="metric-grid"></div>
+            </div>
+
+            <div class="inspector-section">
+              <div class="sec-heading">INTERIOR ANGLES</div>
+              <div id="table-angles" class="metric-grid"></div>
+            </div>
+
+            <div class="inspector-section" id="section-diagonals">
+              <div class="sec-heading">DIAGONALS &amp; CENTER E</div>
+              <div id="table-diagonals" class="metric-grid"></div>
+            </div>
+
+            <div class="inspector-section hidden" id="section-midsegment">
+              <div class="sec-heading">TRAPEZOID MIDSEGMENT</div>
+              <div id="table-midsegment" class="metric-grid"></div>
+            </div>
+
+            <div class="inspector-section" id="section-invariants">
+              <div class="sec-heading">LOCKED INVARIANTS CHECKLIST</div>
+              <div id="invariants-checklist" class="invariants-list"></div>
+            </div>
+
+            <div class="inspector-cta-box" id="discovery-cta-box">
+              <button id="btn-to-calibration" class="cad-btn cad-btn-gold cad-btn-block" disabled>
+                OBSERVE INVARIANTS TO CALIBRATE
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-Mode B: Calibration Puzzle Phase -->
+          <div id="inspector-calibration" class="inspector-scroll hidden">
+            <div class="cal-banner">
+              <div class="cal-banner-title">BLUEPRINT CALIBRATION</div>
+              <div id="cal-banner-sub" class="cal-banner-sub">Solve missing values using locked invariants (±0.1 tolerance)</div>
+            </div>
+
+            <div class="inspector-section">
+              <div class="sec-heading">GIVEN DIMENSIONS</div>
+              <div id="cal-givens-list" class="cal-givens"></div>
+            </div>
+
+            <div class="inspector-section">
+              <div class="sec-heading">COMPUTE MISSING VALUES</div>
+              <form id="cal-form" class="cal-form" autocomplete="off">
+                <div id="cal-inputs-list" class="cal-inputs"></div>
+                <div id="cal-feedback" class="cal-feedback hidden"></div>
+                <button type="submit" id="btn-verify-blueprint" class="cad-btn cad-btn-emerald cad-btn-block">
+                  VERIFY BLUEPRINT
+                </button>
+              </form>
+            </div>
+
+            <div id="cal-minted-box" class="minted-box hidden">
+              <div class="minted-icon">✦</div>
+              <div class="minted-title" id="minted-sigil-title">SIGIL MINTED!</div>
+              <div class="minted-desc" id="minted-sigil-desc">Added to your Lineage Forge.</div>
+              <button id="btn-next-stage" class="cad-btn cad-btn-cyan cad-btn-block pulse-cta">PROCEED TO NEXT ACT →</button>
+            </div>
+
+            <button id="btn-back-discovery" class="cad-btn cad-btn-sm cad-btn-ghost cad-btn-block" type="button">
+              ← RETURN TO LIVE DISCOVERY
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: FINALE NODE TREE ==================== -->
+    <section id="screen-finale" class="screen">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <button id="btn-finale-chapters" class="icon-btn" title="Chapter Select">☰</button>
+          <div class="stage-meta">
+            <div class="stage-badge">FINALE // THE TREE OF LINEAGE</div>
+            <div class="finale-stepper">
+              <span class="finale-trial-pip active" data-trial="1">1. SIGILS</span>
+              <span class="finale-trial-pip" data-trial="2">2. CONDUITS</span>
+              <span class="finale-trial-pip" data-trial="3">3. MYSTERIES</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="vero-avatar-mini" id="finale-vero-avatar" aria-hidden="true"></div>
+          <div class="vero-speech-wrap">
+            <span class="vero-name">MASTER VERO</span>
+            <p id="finale-dialogue-text" class="vero-dialogue-line"></p>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-finale-fullscreen" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
+          <button id="btn-finale-audio" class="icon-btn" title="Toggle Audio">🔊</button>
+          <button id="btn-finale-codex" class="cad-btn cad-btn-sm cad-btn-outline">PROPERTY CODEX</button>
+        </div>
+      </header>
+
+      <div class="finale-body">
+        <div id="finale-graph-stage" class="finale-graph-stage">
+          <canvas id="finale-wire-canvas"></canvas>
+          <div id="finale-nodes-layer" class="finale-nodes-layer"></div>
+          <div id="finale-conduits-layer" class="finale-conduits-layer"></div>
+
+          <!-- Trial 3 Minimal-Constraint Mystery Preview Box -->
+          <div id="finale-mystery-panel" class="mystery-panel" style="display:none;">
+            <div class="mystery-header">
+              <span id="mystery-title" class="mystery-title">BLUEPRINT #01 (1/3)</span>
+              <span class="mystery-tag">MINIMAL CONSTRAINTS</span>
+            </div>
+            <canvas id="mystery-cad-canvas" class="mystery-canvas"></canvas>
+            <div id="mystery-caption" class="mystery-caption"></div>
+            <div class="mystery-prompt">Click the matching node on the Tree →</div>
+          </div>
+        </div>
+
+        <div class="finale-bottom-bar">
+          <div id="finale-sigil-dock" class="sigil-dock"></div>
+          <div id="finale-action-bar" class="finale-action-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: VICTORY & TELEMETRY ==================== -->
+    <section id="screen-victory" class="screen">
+      <div class="victory-layout">
+        <div class="victory-seal-panel">
+          <canvas id="victory-seal-canvas"></canvas>
+          <div class="victory-seal-label">MASTER SEAL OF QUADRA // RESTORED</div>
+        </div>
+
+        <div class="victory-report-panel">
+          <div class="title-eyebrow">EXPEDITION COMPLETE // DEPED G9 MASTERY TELEMETRY</div>
+          <h2 class="victory-heading">ARCHITECT CERTIFIED</h2>
+          <p class="victory-summary">
+            Every tension lattice, special parallelogram, viaduct midsegment, kite reflection axis, and taxonomy conduit has been verified.
+          </p>
+
+          <div id="victory-pillars" class="telemetry-pillars"></div>
+
+          <div class="telemetry-stats-row">
+            <div class="stat-card">
+              <div class="stat-label">OVERALL MASTERY</div>
+              <div id="stat-overall" class="stat-value">100%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">EXPEDITION TIME</div>
+              <div id="stat-time" class="stat-value">00:00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">SIGILS FORGED</div>
+              <div class="stat-value">7 / 7</div>
+            </div>
+          </div>
+
+          <div class="victory-actions">
+            <button id="btn-unlock-sandbox" class="cad-btn cad-btn-cyan cad-btn-lg">
+              UNLOCK FREE-DRAW CAD SANDBOX
+            </button>
+            <button id="btn-replay-expedition" class="cad-btn cad-btn-outline">
+              REPLAY EXPEDITION
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: SETTINGS ==================== -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-card settings-modal-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">GUILD CONSOLE CONFIGURATION</div>
+            <h3 class="modal-title">SETTINGS &amp; DISPATCH</h3>
+          </div>
+          <button id="btn-close-settings" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div class="settings-info">
+              <div class="settings-label">Procedural Web Audio</div>
+              <div class="settings-sub">Switch clicks, magnetic snaps, synth blips &amp; harmonic chimes</div>
+            </div>
+            <button id="btn-title-audio" class="audio-pill on" type="button">
+              <span class="pill-dot"></span>
+              <span id="title-audio-label">AUDIO: ON</span>
+            </button>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-info">
+              <div class="settings-label">Title Depth Parallax</div>
+              <div class="settings-sub">Subtle camera drift reacting to pointer movement</div>
+            </div>
+            <button id="btn-toggle-parallax" class="audio-pill on" type="button">
+              <span class="pill-dot"></span>
+              <span id="parallax-label">PARALLAX: ON</span>
+            </button>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-info">
+              <div class="settings-label">Fullscreen Display</div>
+              <div class="settings-sub">Expand Quadra to fill your entire monitor (Shortcut: F)</div>
+            </div>
+            <button id="btn-settings-fullscreen" class="audio-pill" type="button">
+              <span class="pill-dot"></span>
+              <span id="settings-fs-label">FULLSCREEN: OFF</span>
+            </button>
+          </div>
+
+          <div class="settings-divider"></div>
+
+          <div class="settings-dispatch-grid">
+            <button id="btn-chapter-select" class="cad-btn cad-btn-cyan" type="button">
+              CHAPTER SELECT (ALL ACTS)
+            </button>
+            <button id="btn-settings-sandbox" class="cad-btn cad-btn-gold" type="button">
+              FREE-DRAW CAD SANDBOX
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="standards-tag">DEPED G9 GEOMETRY // G9-Q2-MG-06 · 07 · 08 · 10 · 11</span>
+          <button id="btn-done-settings" class="cad-btn cad-btn-sm cad-btn-outline" type="button">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CHAPTER SELECT ==================== -->
+    <div id="modal-chapters" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">DIRECT STAGE DISPATCH</div>
+            <h3 class="modal-title">CHAPTER SELECT</h3>
+          </div>
+          <button id="btn-close-chapters" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+        <div id="chapter-list" class="chapter-grid"></div>
+        <div class="modal-footer">
+          <button id="btn-jump-sandbox" class="cad-btn cad-btn-sm cad-btn-gold">OPEN FREE-DRAW CAD SANDBOX</button>
+          <button id="btn-jump-title" class="cad-btn cad-btn-sm cad-btn-ghost">RETURN TO TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DRAWER: PROPERTY CODEX ==================== -->
+    <div id="codex-backdrop" class="drawer-backdrop hidden"></div>
+    <aside id="codex-drawer" class="codex-drawer hidden">
+      <div class="drawer-header">
+        <div>
+          <div class="modal-eyebrow">DEPED GRADE 9 REFERENCE</div>
+          <h3 class="modal-title">PROPERTY CODEX</h3>
+        </div>
+        <button id="btn-close-codex" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="codex-list" class="codex-list"></div>
+    </aside>
+
+  </div>
+
+  <!-- Modular Decoupled Scripts (Zero external dependencies, works on file:// & http://) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/mathSolver.js"></script>
+  <script src="js/canvasRenderer.js"></script>
+  <script src="js/nodeGraph.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

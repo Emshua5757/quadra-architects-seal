@@ -31,10 +31,13 @@ In **Quadra**, you step into the role of an apprentice in the Grand Drafting Gui
 
 ## Controls & Features
 
-- **Drag Vertices (`A`, `B`, `C`, `D`):** Click/tap and drag handles directly on the 2D CAD canvas (supports both mouse and touch).
+- **Intro Cutscene & Full Story Campaign:** Fade-to-black cinematic prologue with custom scene artworks, narrator & Master Vero voice-overs, procedural Web Audio SFX, manual `Enter` advance, top-right `SKIP`, and segmented character dialogue scenes connecting every Act.
+- **Apprentice Registration & Teacher / Admin Portal:** 3-step student enrollment (Student ID/Name/Section, EDP Code/Schedule, Teacher-issued Class Code) with a one-click **Demo Student** bypass, plus a passcode-gated **Teacher / Admin Portal** (`QUADRA2026`) for generating class codes, managing classes, and exporting student mastery rosters as CSV.
+- **Drag Vertices (`A`, `B`, `C`, `D`):** Click/tap and drag handles directly on the 2D CAD canvas (supports both mouse and touch) with step-by-step live guidance.
+- **Lock Sides & Lock Angles:** Toggle **LOCK SIDES** (freeze all 4 side lengths so dragging only flexes angles) or **LOCK ANGLES** (freeze all 4 interior angles so dragging only stretches/scales side lengths) right from the viewport toolbar.
+- **Interactive Live Inspector Lenses:** Click **SIDES**, **ANGLES**, **DIAGONALS**, **MIDSEGMENT**, or **LOCKED INVARIANTS** to highlight exact geometric properties live on the CAD canvas.
 - **Fullscreen Toggle:** Click the `⛶` icon (bottom-right of Title Screen or top-right HUD), toggle it inside **Settings**, or press **`F`** on your keyboard.
-- **Chapter Select:** Open **Settings** on the Title Screen (or click `☰` in the top-left HUD) to jump directly to any Act, the Finale, or the Free-Draw Sandbox.
-- **Property Codex:** Click **PROPERTY CODEX** in the top-right HUD anytime to review unlocked DepEd Grade 9 theorems and formulas.
+- **Chapter Select & Property Codex:** Jump directly to any Act, the Finale, or the Free-Draw Sandbox, and review unlocked DepEd Grade 9 theorems anytime.
 
 ---
 
@@ -42,15 +45,23 @@ In **Quadra**, you step into the role of an apprentice in the Grand Drafting Gui
 
 ```text
 ├── index.html          # Main single-page application
-├── styles.css          # Dark-mode CAD & ornate Title Screen styling
+├── styles.css          # Dark-mode steampunk CAD, portals & story UI styling
 ├── assets/
 │   ├── title-bg.jpg    # Layered clockwork sky-city background artwork
-│   └── title-logo.png  # Standalone transparent QUADRA title emblem
+│   ├── title-logo.png  # Standalone transparent QUADRA title emblem
+│   ├── cutscene/       # Intro cutscene & story campaign scene artworks
+│   └── ui/             # Layered steampunk brass frames & SVG title/button fonts
+├── Story/              # Campaign story script, character sheets, dialogue frames & voice lines
 └── js/
-    ├── config.js       # Centralized stage, dialogue, puzzle & taxonomy config
-    ├── mathSolver.js   # Deterministic 8-state parametric 2D constraint engine
-    ├── canvasRenderer.js # 60 FPS CAD grid, geometric notations & dust motes
-    ├── nodeGraph.js    # Blender-style Bezier lineage tree for the Finale
-    ├── audio.js        # Procedural Web Audio API sound synthesizer
-    └── app.js          # UI state machine, telemetry & fullscreen controller
+    ├── config.js           # Centralized stage, dialogue, puzzle & taxonomy config
+    ├── storyData.js        # Segmented Act I–Epilogue story chapters & guided lab cues
+    ├── cutscene.js         # Fade-to-black cutscene & voice-over/SFX engine
+    ├── registryStore.js    # Class code & apprentice mastery localStorage store
+    ├── portalController.js # Student Registration wizard & Teacher/Admin Portal
+    ├── lessonController.js # Codex learning briefing controller
+    ├── mathSolver.js       # Deterministic 8-state parametric & part-lock 2D solver
+    ├── canvasRenderer.js   # 60 FPS CAD grid, inspector spotlights, lock clamps & Master Seal
+    ├── nodeGraph.js        # Crystalline Tree of Lineage node graph for the Finale
+    ├── audio.js            # Procedural Web Audio API SFX & Victory Fanfare synthesizer
+    └── app.js              # UI state machine, telemetry & interactive lab controller
 ```

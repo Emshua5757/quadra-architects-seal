@@ -15,6 +15,7 @@ window.Quadra.CADRenderer = class CADRenderer {
     this.width = 800;
     this.height = 500;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.viewScale = 1.0;
 
     this.particles = [];
     this.flashTimer = 0;
@@ -37,9 +38,19 @@ window.Quadra.CADRenderer = class CADRenderer {
     this.width = nextW;
     this.height = nextH;
     this.dpr = nextDpr;
+    this.viewScale = Math.max(0.52, Math.min(1.0, Math.min((nextW - 24) / 450, (nextH - 36) / 360)));
     this.canvas.width = targetCw;
     this.canvas.height = targetCh;
     return true;
+  }
+
+  syncSolverBounds(solver) {
+    if (!solver) return;
+    const s = this.viewScale || 1;
+    const worldW = this.width / s;
+    const worldH = this.height / s;
+    const margin = Math.max(46, Math.round(52 / s));
+    solver.setBounds(worldW, worldH, margin);
   }
 
   _ensureCanvasSynced() {
@@ -47,16 +58,18 @@ window.Quadra.CADRenderer = class CADRenderer {
   }
 
   worldToScreen(pt) {
+    const s = this.viewScale || 1;
     return {
-      x: this.width / 2 + pt.x,
-      y: this.height / 2 + pt.y
+      x: this.width / 2 + pt.x * s,
+      y: this.height / 2 + pt.y * s
     };
   }
 
   screenToWorld(sx, sy) {
+    const s = this.viewScale || 1;
     return {
-      x: sx - this.width / 2,
-      y: sy - this.height / 2
+      x: (sx - this.width / 2) / s,
+      y: (sy - this.height / 2) / s
     };
   }
 
@@ -101,7 +114,7 @@ window.Quadra.CADRenderer = class CADRenderer {
     } = opts;
 
     if (this._ensureCanvasSynced() && solver) {
-      solver.setBounds(this.width, this.height);
+      this.syncSolverBounds(solver);
     }
 
     this.time += 0.016;
@@ -109,7 +122,7 @@ window.Quadra.CADRenderer = class CADRenderer {
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    this._drawBlueprintGrid(ctx, this.width, this.height, solver.unitScale, snapGrid);
+    this._drawBlueprintGrid(ctx, this.width, this.height, solver.unitScale * (this.viewScale || 1), snapGrid);
 
     const v = metrics.vertices;
     const pts = {
@@ -1112,23 +1125,26 @@ window.Quadra.CADRenderer = class CADRenderer {
       const isRigidTruss =
         isSides &&
         (stateId === "RECTANGLE" || stateId === "SQUARE" || stateId === "TRAPEZOID" || stateId === "ISO_TRAPEZOID");
+      const isCompact = this.width < 460;
       const lockText = isSides
         ? isRigidTruss
-          ? "SIDES LOCKED // RIGID FRAME (DRAG TO ROTATE)"
-          : "SIDES LOCKED // DRAG TO ADJUST ANGLES ONLY"
+          ? (isCompact ? "SIDES LOCKED // ROTATE" : "SIDES LOCKED // RIGID FRAME (DRAG TO ROTATE)")
+          : (isCompact ? "SIDES LOCKED // ANGLES ONLY" : "SIDES LOCKED // DRAG TO ADJUST ANGLES ONLY")
         : stateId === "PARALLELOGRAM" || stateId === "RECTANGLE"
-          ? "ANGLES LOCKED // DRAG TO STRETCH SIDES ONLY"
-          : "ANGLES LOCKED // DRAG TO SCALE SIDES ONLY";
+          ? (isCompact ? "ANGLES LOCKED // SIDES ONLY" : "ANGLES LOCKED // DRAG TO STRETCH SIDES ONLY")
+          : (isCompact ? "ANGLES LOCKED // SCALE SIDES" : "ANGLES LOCKED // DRAG TO SCALE SIDES ONLY");
       const col = isSides ? "#F6C95E" : "#38BDF8";
 
-      ctx.font = "700 10.5px 'JetBrains Mono', Consolas, monospace";
+      ctx.font = isCompact
+        ? "700 9.5px 'JetBrains Mono', Consolas, monospace"
+        : "700 10.5px 'JetBrains Mono', Consolas, monospace";
       const tw = ctx.measureText(lockText).width;
-      const bw = tw + 24;
+      const bw = Math.min(this.width - 28, tw + 24);
       const bh = 22;
-      // In wide Prologue mode, place pill centered in the clean top strip; in docked Acts, place cleanly at top-left below HUD line
+      // In wide Prologue mode, place pill centered in the clean top strip; in docked Acts/mobile, place cleanly at top-left below HUD line
       const centerTop = stateId === "FREE_QUAD" && this.width >= 900;
       const bx = centerTop ? Math.round((this.width - bw) / 2) : 14;
-      const by = centerTop ? 15 : 60;
+      const by = centerTop ? 15 : isCompact ? 56 : 60;
 
       ctx.fillStyle = "rgba(12, 18, 28, 0.90)";
       this._roundRect(ctx, bx, by, bw, bh, 5);

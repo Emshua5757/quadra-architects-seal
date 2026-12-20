@@ -42,12 +42,14 @@ body,
 #app-root {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hidden {
@@ -5078,5 +5080,967 @@ body,
   .victory-seal-frame {
     width: 240px;
     height: 240px;
+  }
+}
+
+/* ==================== DISMISS (X) & REOPEN GUIDE / QUESTION CONTROLS ==================== */
+.glb-top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
+}
+
+.panel-dismiss-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid rgba(214, 178, 108, 0.45);
+  background: rgba(15, 22, 34, 0.9);
+  color: #CBD5E1;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  pointer-events: auto;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.panel-dismiss-btn:hover {
+  border-color: #F6C95E;
+  background: rgba(245, 158, 11, 0.2);
+  color: #FEF3C7;
+  transform: scale(1.06);
+}
+
+.panel-dismiss-btn:active {
+  transform: scale(0.95);
+}
+
+.reopen-guide-pill {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 13;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(246, 201, 94, 0.72);
+  background: linear-gradient(135deg, rgba(16, 25, 40, 0.95), rgba(11, 17, 28, 0.96));
+  color: #FEF3C7;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58), 0 0 14px rgba(246, 201, 94, 0.24);
+  backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.reopen-guide-pill:hover {
+  transform: translateY(-2px);
+  border-color: #FFE79A;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), 0 0 22px rgba(246, 201, 94, 0.45);
+}
+
+.reopen-guide-pill.has-alert {
+  border-color: #FFE082;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.55), 0 8px 24px rgba(0, 0, 0, 0.6);
+  animation: reopenPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes reopenPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.35), 0 6px 18px rgba(0, 0, 0, 0.55); }
+  50% { box-shadow: 0 0 26px rgba(245, 158, 11, 0.78), 0 8px 24px rgba(0, 0, 0, 0.62); }
+}
+
+.reopen-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F6C95E;
+  box-shadow: 0 0 8px #F59E0B;
+  flex-shrink: 0;
+}
+
+.reopen-pill-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(246, 201, 94, 0.18);
+  border: 1px solid rgba(246, 201, 94, 0.45);
+  color: #FFE79A;
+  font-size: 9.5px;
+}
+
+.prologue-mode .reopen-guide-pill {
+  top: 52px;
+  bottom: auto;
+  left: 14px;
+}
+
+.finale-cue-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+.finale-cue-row .finale-step-cue {
+  pointer-events: auto;
+  text-align: left;
+}
+
+.mystery-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reopen-finale-guide {
+  top: 10px;
+  left: 12px;
+  bottom: auto;
+}
+
+.reopen-mystery-pill {
+  top: 10px;
+  right: 12px;
+  left: auto;
+  bottom: auto;
+  border-color: rgba(56, 189, 248, 0.8);
+  color: #E0F2FE;
+}
+
+.reopen-mystery-pill .reopen-pill-dot {
+  background: #38BDF8;
+  box-shadow: 0 0 8px #38BDF8;
+}
+
+/* ==================== MOBILE WORKSTATION DOCK SWITCHER (HIDDEN ON PC > 960PX) ==================== */
+.mobile-dock-tabs {
+  display: none;
+}
+
+/* ==================== FULL MOBILE & TABLET RESPONSIVE SUITE ==================== */
+@media (max-width: 960px) {
+  /* 1. Workstation HUD Bar wraps cleanly into 2 compact rows */
+  .hud-bar {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    gap: 6px 8px;
+    min-height: auto;
+  }
+
+  .hud-left {
+    order: 1;
+    gap: 7px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .stage-badge {
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 52vw;
+  }
+
+  .hud-right {
+    order: 2;
+    gap: 5px;
+  }
+
+  .hud-student-badge {
+    display: none;
+  }
+
+  #btn-hud-fullscreen,
+  #btn-finale-fullscreen {
+    display: none;
+  }
+
+  .hud-right .cad-btn-sm {
+    padding: 5px 8px;
+    font-size: 9.5px;
+  }
+
+  .hud-bar .icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .hud-center {
+    order: 3;
+    flex: 1 0 100%;
+    padding: 4px 8px;
+    gap: 8px;
+  }
+
+  .vero-avatar-mini {
+    width: 26px;
+    height: 26px;
+  }
+
+  .vero-dialogue-line {
+    font-size: 11.5px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  /* 2. Workstation Body switches from 3-column horizontal to vertical Canvas + Drawer */
+  .workstation-body {
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .viewport-center {
+    flex: 1 1 auto;
+    min-height: 210px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .workstation-body .dock-left,
+  .workstation-body .dock-right {
+    display: none;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 44dvh;
+    max-height: 360px;
+    flex: 0 0 auto;
+    border-left: none;
+    border-right: none;
+    border-top: 1.5px solid rgba(214, 178, 108, 0.5);
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
+    z-index: 15;
+  }
+
+  .workstation-body.mob-panel-switches:not(.prologue-mode) .dock-left {
+    display: flex;
+  }
+
+  .workstation-body.mob-panel-inspector:not(.prologue-mode) .dock-right {
+    display: flex;
+  }
+
+  .workstation-body .dock-footer-note {
+    padding: 8px 12px;
+  }
+
+  /* Bottom Mobile Dock Switcher Bar */
+  .mobile-dock-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: #10141C;
+    border-top: 1px solid rgba(214, 178, 108, 0.38);
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .mob-dock-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 6px;
+    border-radius: 7px;
+    border: 1px solid var(--border-bright);
+    background: rgba(24, 30, 42, 0.92);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, color 0.16s;
+  }
+
+  .mob-dock-tab.active {
+    border-color: #F6C95E;
+    background: linear-gradient(135deg, rgba(246, 201, 94, 0.22), rgba(56, 189, 248, 0.14));
+    color: #FEF3C7;
+    box-shadow: 0 0 12px rgba(246, 201, 94, 0.25);
+  }
+
+  .mob-tab-icon {
+    font-size: 13px;
+    color: #38BDF8;
+  }
+
+  .mob-dock-tab.active .mob-tab-icon {
+    color: #F6C95E;
+  }
+
+  .mob-tab-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #F59E0B;
+    box-shadow: 0 0 10px #F59E0B;
+    animation: reopenPulse 1.4s ease-in-out infinite;
+  }
+
+  /* 3. Viewport Controls, Guided Bar & Prologue HUD on Mobile */
+  .workstation-district-tag {
+    top: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    font-size: 9px;
+    max-width: 44vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .viewport-toolbar {
+    top: 8px;
+    right: 8px;
+    gap: 4px;
+    max-width: calc(100% - 16px);
+  }
+
+  .vp-lock-group {
+    padding: 2px;
+    gap: 4px;
+  }
+
+  .vp-btn,
+  .vp-lock-btn {
+    padding: 5px 7px;
+    font-size: 9.5px;
+  }
+
+  .guided-lab-bar {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 9px 12px;
+    max-height: 46dvh;
+    overflow-y: auto;
+  }
+
+  .prologue-mode .guided-lab-bar {
+    top: 46px;
+    bottom: auto;
+  }
+
+  .glb-cue-text {
+    font-size: 12px;
+  }
+
+  .glb-detail-text {
+    font-size: 11px;
+  }
+
+  .glb-opt-btn {
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+
+  .reopen-guide-pill {
+    left: 10px;
+    bottom: 10px;
+    padding: 7px 11px;
+    font-size: 9.5px;
+  }
+
+  .prologue-mode .reopen-guide-pill {
+    top: 46px;
+    left: 10px;
+    bottom: auto;
+  }
+
+  .prologue-hud {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .prologue-stats {
+    padding: 7px 9px;
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .prologue-lens-pills {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .prologue-cta-wrap {
+    align-items: stretch;
+  }
+
+  .prologue-cta-wrap .cad-btn,
+  .prologue-note {
+    text-align: center;
+    width: 100%;
+    font-size: 10.5px;
+  }
+
+  .sandbox-banner {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 6px 10px;
+    font-size: 9.5px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* 4. Finale Tree of Lineage Responsive Sizing */
+  .finale-stepper {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .finale-trial-pip {
+    font-size: 8.5px;
+    padding: 2px 5px;
+  }
+
+  .finale-top-overlay {
+    top: 6px;
+    width: calc(100% - 14px);
+    gap: 5px;
+  }
+
+  .finale-step-cue {
+    padding: 6px 10px;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+
+  .finale-lens-bar {
+    gap: 4px;
+  }
+
+  .finale-lens-bar .lens-mini-btn {
+    padding: 4px 7px;
+    font-size: 8.5px;
+  }
+
+  #screen-finale .node-card {
+    width: 124px;
+  }
+
+  #screen-finale .node-header {
+    padding: 5px 7px;
+    gap: 5px;
+  }
+
+  #screen-finale .node-title {
+    font-size: 9.5px;
+  }
+
+  #screen-finale .node-sub {
+    padding: 4px 7px;
+    font-size: 8.5px;
+  }
+
+  .conduit-widget {
+    width: 176px;
+    padding: 6px 7px;
+  }
+
+  .conduit-stmt {
+    font-size: 9.5px;
+    margin-bottom: 4px;
+  }
+
+  .conduit-opt {
+    font-size: 8px;
+    padding: 4px 1px;
+  }
+
+  .mystery-panel {
+    top: auto;
+    bottom: 8px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(330px, calc(100% - 16px));
+    padding: 9px 10px;
+    gap: 6px;
+  }
+
+  .mystery-canvas {
+    height: 108px;
+  }
+
+  .mystery-caption {
+    font-size: 10.5px;
+  }
+
+  .finale-bottom-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    min-height: auto;
+  }
+
+  .sigil-dock {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    gap: 6px;
+  }
+
+  .sigil-chip {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    font-size: 10.5px;
+  }
+
+  .finale-action-bar {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .finale-action-bar .cad-btn,
+  .trial3-pill {
+    width: 100%;
+    text-align: center;
+    font-size: 10.5px;
+  }
+}
+
+/* ==================== PHONES & SMALL SCREENS (<= 680PX) ==================== */
+@media (max-width: 680px) {
+  /* Title Screen Mobile */
+  .title-stage {
+    padding: 18px 16px 28px;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .title-logo-wrap {
+    width: min(88vw, 440px);
+  }
+
+  .title-quote {
+    font-size: 13px;
+    padding: 0 6px;
+  }
+
+  .quadra-hex-btn,
+  .quadra-hex-btn.hex-admin {
+    width: min(86vw, 310px);
+    height: 52px;
+  }
+
+  .quadra-hex-btn .hex-label {
+    font-size: 18px;
+  }
+
+  .quadra-hex-btn.hex-secondary .hex-label {
+    font-size: 16px;
+  }
+
+  .quadra-hex-btn.hex-admin .hex-label {
+    font-size: 13px;
+  }
+
+  .title-fs-btn {
+    right: 12px;
+    bottom: 12px;
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Cutscene & Story Interludes Mobile — zero overflow, readable character dialogue! */
+  .cutscene-topbar {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .cutscene-meta-pill {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    order: 2;
+  }
+
+  .scene-title-font-img {
+    height: 18px;
+    max-width: 72%;
+    object-fit: contain;
+  }
+
+  .cutscene-top-right {
+    width: 100%;
+    justify-content: flex-end;
+    order: 1;
+    gap: 6px;
+  }
+
+  .cutscene-medallion-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .medallion-icon-img {
+    width: 17px;
+    height: 17px;
+  }
+
+  .cutscene-skip-btn {
+    width: 118px;
+    height: 38px;
+  }
+
+  .skip-font-img {
+    height: 20px;
+  }
+
+  .cutscene-dialogue-anchor {
+    padding: 0 8px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cutscene-narrator-box {
+    padding: 12px 13px 10px;
+  }
+
+  .narrator-text {
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 2.8em;
+  }
+
+  /* Break Character Dialogue text out cleanly below portrait PNG so text is large & never clipped on phones */
+  .cutscene-character-box {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+
+  .cutscene-character-frame {
+    width: 100%;
+    max-height: 28dvh;
+    object-fit: contain;
+    object-position: left bottom;
+  }
+
+  .cutscene-character-text-wrap {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    width: 100%;
+    padding: 11px 13px 10px !important;
+    margin-top: -6px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(214, 178, 108, 0.72);
+    background: linear-gradient(180deg, rgba(16, 24, 38, 0.96), rgba(10, 15, 25, 0.98));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+    gap: 8px;
+  }
+
+  .character-dialogue-text {
+    font-size: 14px !important;
+    line-height: 1.48 !important;
+    overflow: visible !important;
+  }
+
+  .cutscene-enter-plaque,
+  .cutscene-enter-plaque.enter-plaque-compact {
+    width: 174px;
+    height: 38px;
+  }
+
+  .enter-font-img,
+  .enter-plaque-compact .enter-font-img {
+    height: 19px;
+  }
+
+  /* Portals, Registration, Admin & Codex Briefing Mobile */
+  #screen-registration,
+  #screen-admin,
+  #screen-lesson {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .portal-topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .portal-crest-wrap {
+    width: 34px;
+    height: 34px;
+  }
+
+  .portal-title-svg {
+    height: 17px;
+    max-width: 68vw;
+  }
+
+  .portal-top-actions {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .guild-btn-plaque.plaque-lg {
+    width: min(240px, 100%);
+    height: 44px;
+  }
+
+  .guild-btn-plaque.plaque-md {
+    width: min(190px, 100%);
+    height: 42px;
+  }
+
+  .guild-btn-plaque.plaque-sm {
+    width: 138px;
+    height: 38px;
+  }
+
+  .reg-main,
+  .lesson-main {
+    padding: 10px 10px 24px;
+  }
+
+  .reg-card,
+  .lesson-card {
+    padding: 14px 12px;
+  }
+
+  .reg-step-actions,
+  .lesson-footer-row {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .reg-step-actions .guild-btn-plaque,
+  .lesson-footer-row .guild-btn-plaque {
+    align-self: center;
+  }
+
+  .admin-nav-dock {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 10px 4px;
+  }
+
+  .admin-nav-plaque {
+    width: 100%;
+    height: 42px;
+  }
+
+  .admin-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .roster-tools {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .roster-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Finale Ultra-Compact Nodes on Phones */
+  #screen-finale .node-card {
+    width: 102px;
+    border-radius: 6px;
+  }
+
+  #screen-finale .node-header {
+    padding: 4px 5px;
+    gap: 4px;
+  }
+
+  #screen-finale .node-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  #screen-finale .node-title {
+    font-size: 8.2px;
+  }
+
+  #screen-finale .node-sub {
+    padding: 3px 5px;
+    font-size: 7.5px;
+    line-height: 1.2;
+  }
+
+  .conduit-widget {
+    width: 152px;
+    padding: 5px 6px;
+  }
+
+  /* Victory Screen Mobile */
+  #screen-victory {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #screen-victory .victory-layout {
+    height: auto;
+    min-height: 100%;
+    padding: 14px 12px 28px;
+    gap: 16px;
+  }
+
+  .victory-seal-frame {
+    width: 196px;
+    height: 196px;
+  }
+
+  .victory-seal-banner {
+    padding: 5px 12px;
+    gap: 6px;
+  }
+
+  .victory-seal-label {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .victory-heroes-row {
+    gap: 6px;
+  }
+
+  .v-hero-medallion img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .v-hero-medallion.hero-center img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .v-hero-medallion span {
+    font-size: 8px;
+  }
+
+  .victory-report-panel {
+    padding: 16px 14px !important;
+  }
+
+  .victory-title-svg {
+    height: auto;
+    max-height: 34px;
+    max-width: 100%;
+  }
+
+  .telemetry-stats-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .stat-card {
+    padding: 8px 6px;
+  }
+
+  .stat-value {
+    font-size: 15px;
+  }
+
+  #screen-victory .victory-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #screen-victory .victory-actions .guild-btn-plaque {
+    align-self: center;
+  }
+
+  /* Modals & Codex Drawer Mobile */
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-card {
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chapter-grid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    max-height: 60dvh;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .codex-drawer {
+    width: 100vw;
+    max-width: 100vw;
+  }
+}
+
+/* Extra-small phones (<= 680px toolbar declutter) */
+@media (max-width: 680px) {
+  .workstation-district-tag {
+    display: none;
+  }
+
+  .viewport-toolbar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    max-width: none;
+    justify-content: flex-end;
+  }
+}
+
+/* Extra-small phones (<= 400px) */
+@media (max-width: 400px) {
+  .vp-btn,
+  .vp-lock-btn {
+    padding: 4px 6px;
+    font-size: 8.8px;
+  }
+
+  #screen-finale .node-card {
+    width: 92px;
   }
 }

@@ -161,13 +161,21 @@ window.Quadra.CutsceneEngine = class CutsceneEngine {
       btn.addEventListener("click", () => this._triggerClickPop(btn));
     });
 
-    // Allow clicking the ornate "PRESS ENTER" plaque as a convenient mouse/touch fallback
+    // Allow clicking the ornate "PRESS ENTER" plaque or tapping the dialogue card on mobile/touch
     [this.narratorPromptEl, this.characterPromptEl].forEach((el) => {
       if (el) {
         el.addEventListener("mouseenter", () => this.audio.playSnap());
         el.addEventListener("click", (e) => {
           e.stopPropagation();
           this._triggerClickPop(el);
+          this.handleAdvance();
+        });
+      }
+    });
+    [this.narratorBox, this.characterBox].forEach((box) => {
+      if (box) {
+        box.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
           this.handleAdvance();
         });
       }

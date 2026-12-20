@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THE ARCHITECT'S SEAL: QUADRA</title>
-  <link rel="stylesheet" href="styles.css?v=2.0" />
+  <link rel="stylesheet" href="styles.css?v=2.1" />
 </head>
 <body>
   <div id="app-root">
@@ -1061,11 +1061,14 @@
             <button id="btn-reset-mesh" class="vp-btn" type="button" title="Reset Vertices">RESET MESH</button>
           </div>
 
-          <!-- Compact Live Step-by-Step Guided Lab Bar (Non-blocking, interactive lab stays live above!) -->
+          <!-- Compact Live Step-by-Step Guided Lab Bar (Non-blocking, dismissible with X, reopenable anytime!) -->
           <div id="guided-lab-bar" class="guided-lab-bar guild-panel-box hidden">
             <div class="glb-top-row">
-              <span id="glb-step-badge" class="glb-step-badge">STEP 1 / 4</span>
-              <span id="glb-purpose" class="glb-purpose"></span>
+              <div class="glb-top-left">
+                <span id="glb-step-badge" class="glb-step-badge">STEP 1 / 4</span>
+                <span id="glb-purpose" class="glb-purpose"></span>
+              </div>
+              <button id="btn-hide-guided-bar" class="panel-dismiss-btn" type="button" title="Hide steps &amp; questions (can be reopened anytime)" aria-label="Hide steps and questions">&times;</button>
             </div>
             <div id="glb-cue-text" class="glb-cue-text"></div>
             <div id="glb-detail-text" class="glb-detail-text"></div>
@@ -1074,6 +1077,13 @@
               <div id="glb-check-feedback" class="glb-check-feedback hidden"></div>
             </div>
           </div>
+
+          <!-- Reopen Pill when Guided Lab Bar / Questions are Hidden -->
+          <button id="btn-show-guided-bar" class="reopen-guide-pill hidden" type="button" title="Show steps &amp; questions again">
+            <span class="reopen-pill-dot" id="reopen-glb-dot" aria-hidden="true"></span>
+            <span class="reopen-pill-badge" id="reopen-glb-badge">STEP 1/4</span>
+            <span class="reopen-pill-label" id="reopen-glb-label">SHOW STEPS &amp; CHECK</span>
+          </button>
 
           <!-- Prologue Floating Live Readout + Interactive Lens Pills + Progress CTA -->
           <div id="prologue-hud" class="prologue-hud hidden">
@@ -1204,6 +1214,24 @@
           </div>
         </aside>
       </div>
+
+      <!-- Mobile Dock Switcher (Shown automatically on phones & narrow tablets <= 960px) -->
+      <nav id="mobile-dock-tabs" class="mobile-dock-tabs" aria-label="Workstation Panels">
+        <button type="button" class="mob-dock-tab active" data-mob-tab="canvas" id="mob-tab-canvas">
+          <span class="mob-tab-icon">&#9672;</span>
+          <span class="mob-tab-label">CANVAS</span>
+        </button>
+        <button type="button" class="mob-dock-tab" data-mob-tab="switches" id="mob-tab-switches">
+          <span class="mob-tab-icon">&#9881;</span>
+          <span class="mob-tab-label">SWITCHES</span>
+          <span class="mob-tab-dot hidden" id="mob-dot-switches" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="mob-dock-tab" data-mob-tab="inspector" id="mob-tab-inspector">
+          <span class="mob-tab-icon">&#9783;</span>
+          <span class="mob-tab-label" id="mob-inspector-label">INSPECTOR</span>
+          <span class="mob-tab-dot hidden" id="mob-dot-inspector" aria-hidden="true"></span>
+        </button>
+      </nav>
     </section>
 
     <!-- ==================== SCREEN 4: FINALE NODE TREE ==================== -->
@@ -1240,8 +1268,11 @@
         <div id="finale-graph-stage" class="finale-graph-stage">
           <div id="finale-tree-bg" class="finale-tree-bg" aria-hidden="true"></div>
           <canvas id="finale-wire-canvas"></canvas>
-          <div class="finale-top-overlay">
-            <div id="finale-step-cue" class="finale-step-cue"></div>
+          <div class="finale-top-overlay" id="finale-top-overlay">
+            <div class="finale-cue-row">
+              <div id="finale-step-cue" class="finale-step-cue"></div>
+              <button id="btn-hide-finale-guide" class="panel-dismiss-btn" type="button" title="Hide Finale guide" aria-label="Hide Finale guide">&times;</button>
+            </div>
             <div id="finale-lens-bar" class="finale-lens-bar" role="group" aria-label="Highlight Tree Branches">
               <button type="button" class="lens-mini-btn active" data-branch-lens="all">ALL BRANCHES</button>
               <button type="button" class="lens-mini-btn" data-branch-lens="parallelogram">PARALLELOGRAM FAMILY</button>
@@ -1249,6 +1280,12 @@
               <button type="button" class="lens-mini-btn" data-branch-lens="kite">KITE BRANCH</button>
             </div>
           </div>
+
+          <button id="btn-show-finale-guide" class="reopen-guide-pill reopen-finale-guide hidden" type="button" title="Show Finale steps &amp; branch lenses">
+            <span class="reopen-pill-dot" aria-hidden="true"></span>
+            <span class="reopen-pill-label">SHOW TREE GUIDE</span>
+          </button>
+
           <div id="finale-nodes-layer" class="finale-nodes-layer"></div>
           <div id="finale-conduits-layer" class="finale-conduits-layer"></div>
 
@@ -1256,12 +1293,20 @@
           <div id="finale-mystery-panel" class="mystery-panel" style="display:none;">
             <div class="mystery-header">
               <span id="mystery-title" class="mystery-title">BLUEPRINT #01 (1/3)</span>
-              <span class="mystery-tag">MINIMAL CONSTRAINTS</span>
+              <div class="mystery-head-right">
+                <span class="mystery-tag">MINIMAL</span>
+                <button id="btn-hide-mystery-panel" class="panel-dismiss-btn" type="button" title="Hide Mystery Blueprint question" aria-label="Hide Mystery Blueprint">&times;</button>
+              </div>
             </div>
             <canvas id="mystery-cad-canvas" class="mystery-canvas"></canvas>
             <div id="mystery-caption" class="mystery-caption"></div>
             <div class="mystery-prompt">Click the matching node on the Tree &rarr;</div>
           </div>
+
+          <button id="btn-show-mystery-panel" class="reopen-guide-pill reopen-mystery-pill hidden" type="button" title="Show Mystery Blueprint question again">
+            <span class="reopen-pill-dot" aria-hidden="true"></span>
+            <span class="reopen-pill-label" id="reopen-mystery-label">SHOW BLUEPRINT (1/3)</span>
+          </button>
         </div>
 
         <div class="finale-bottom-bar">
@@ -1569,16 +1614,16 @@
   </div>
 
   <!-- Modular Decoupled Scripts (Zero external dependencies, works on file:// & http://) -->
-  <script src="js/config.js?v=2.0"></script>
-  <script src="js/storyData.js?v=2.0"></script>
-  <script src="js/audio.js?v=2.0"></script>
-  <script src="js/registryStore.js?v=2.0"></script>
-  <script src="js/cutscene.js?v=2.0"></script>
-  <script src="js/lessonController.js?v=2.0"></script>
-  <script src="js/portalController.js?v=2.0"></script>
-  <script src="js/mathSolver.js?v=2.0"></script>
-  <script src="js/canvasRenderer.js?v=2.0"></script>
-  <script src="js/nodeGraph.js?v=2.0"></script>
-  <script src="js/app.js?v=2.0"></script>
+  <script src="js/config.js?v=2.1"></script>
+  <script src="js/storyData.js?v=2.1"></script>
+  <script src="js/audio.js?v=2.1"></script>
+  <script src="js/registryStore.js?v=2.1"></script>
+  <script src="js/cutscene.js?v=2.1"></script>
+  <script src="js/lessonController.js?v=2.1"></script>
+  <script src="js/portalController.js?v=2.1"></script>
+  <script src="js/mathSolver.js?v=2.1"></script>
+  <script src="js/canvasRenderer.js?v=2.1"></script>
+  <script src="js/nodeGraph.js?v=2.1"></script>
+  <script src="js/app.js?v=2.1"></script>
 </body>
 </html>

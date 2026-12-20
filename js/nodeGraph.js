@@ -35,6 +35,8 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
     this.mysteryIndex = 0;
     this.energized = false;
     this.activeBranchLens = "all"; // all | parallelogram | trapezoid | kite
+    this.guideDismissed = false;
+    this.mysteryDismissed = false;
 
     this.pulses = [];
     this.width = 900;
@@ -46,6 +48,70 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
     this._boundPointerMove = this._onPointerMove.bind(this);
     this._boundPointerUp = this._onPointerUp.bind(this);
     this._bindBranchLensButtons();
+    this._bindDismissButtons();
+  }
+
+  _bindDismissButtons() {
+    const btnHideGuide = document.getElementById("btn-hide-finale-guide");
+    const btnShowGuide = document.getElementById("btn-show-finale-guide");
+    const btnHideMystery = document.getElementById("btn-hide-mystery-panel");
+    const btnShowMystery = document.getElementById("btn-show-mystery-panel");
+
+    if (btnHideGuide) {
+      btnHideGuide.addEventListener("click", () => {
+        this.audio.playClick(440);
+        this.guideDismissed = true;
+        this._syncFinaleOverlayVisibility();
+      });
+    }
+    if (btnShowGuide) {
+      btnShowGuide.addEventListener("click", () => {
+        this.audio.playClick(600);
+        this.guideDismissed = false;
+        this._syncFinaleOverlayVisibility();
+      });
+    }
+    if (btnHideMystery) {
+      btnHideMystery.addEventListener("click", () => {
+        this.audio.playClick(440);
+        this.mysteryDismissed = true;
+        this._syncFinaleOverlayVisibility();
+      });
+    }
+    if (btnShowMystery) {
+      btnShowMystery.addEventListener("click", () => {
+        this.audio.playClick(600);
+        this.mysteryDismissed = false;
+        this._syncFinaleOverlayVisibility();
+      });
+    }
+  }
+
+  _syncFinaleOverlayVisibility() {
+    const topOverlay = document.getElementById("finale-top-overlay");
+    const showGuideBtn = document.getElementById("btn-show-finale-guide");
+    const showMysteryBtn = document.getElementById("btn-show-mystery-panel");
+    const showMysteryLbl = document.getElementById("reopen-mystery-label");
+
+    if (topOverlay) topOverlay.classList.toggle("hidden", this.guideDismissed);
+    if (showGuideBtn) showGuideBtn.classList.toggle("hidden", !this.guideDismissed);
+
+    const mysteryActive = this.trial === 3 && this.mysteryIndex < this.config.finale.mysteries.length;
+    if (this.mysteryPanel) {
+      this.mysteryPanel.style.display = mysteryActive && !this.mysteryDismissed ? "flex" : "none";
+    }
+    if (showMysteryBtn) {
+      showMysteryBtn.classList.toggle("hidden", !(mysteryActive && this.mysteryDismissed));
+    }
+    if (showMysteryLbl && mysteryActive) {
+      showMysteryLbl.textContent = `SHOW BLUEPRINT (${this.mysteryIndex + 1}/3)`;
+    }
+    if (mysteryActive && !this.mysteryDismissed) {
+      requestAnimationFrame(() => {
+        this.mysteryRenderer.resize();
+        this._renderMysteryPreview();
+      });
+    }
   }
 
   _bindBranchLensButtons() {
@@ -101,11 +167,14 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
     this.conduitValues = {};
     this.mysteryIndex = 0;
     this.energized = false;
+    this.guideDismissed = false;
+    this.mysteryDismissed = false;
     this.pulses = [];
 
     this.resize();
     this._renderAll();
     this._syncFinaleTreeVisuals();
+    this._syncFinaleOverlayVisibility();
     this.onDialogue(this.config.finale.trial1Dialogue);
   }
 
@@ -146,10 +215,11 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
   }
 
   _getNodePixelPos(nodeDef) {
-    // Give breathing room top/bottom
-    const padX = Math.min(95, this.width * 0.11);
-    const padTop = 44;
-    const padBottom = 46;
+    // Responsive horizontal & vertical padding so all 3 tree columns stay clear on phones & PCs
+    const isNarrow = this.width < 640;
+    const padX = isNarrow ? Math.max(54, this.width * 0.145) : Math.min(95, this.width * 0.11);
+    const padTop = isNarrow ? 74 : 68;
+    const padBottom = isNarrow ? 34 : 44;
     return {
       x: padX + (this.width - padX * 2) * ((nodeDef.x - 0.12) / 0.76),
       y: padTop + (this.height - padTop - padBottom) * ((nodeDef.y - 0.08) / 0.85)
@@ -323,6 +393,7 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
     this._buildNodeCards();
     this._buildSigilDock();
     this._buildActionBar();
+    this._syncFinaleTreeVisuals();
   }
 
   _onNodeClick(nodeId) {
@@ -417,7 +488,7 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
   _updateTrialVisibility() {
     this.sigilDock.style.display = this.trial === 1 ? "flex" : "none";
     this.conduitsLayer.style.display = this.trial === 2 ? "block" : "none";
-    this.mysteryPanel.style.display = this.trial === 3 ? "flex" : "none";
+    if (this.trial === 3) this.mysteryDismissed = false;
 
     // Update trial stepper chips
     document.querySelectorAll(".finale-trial-pip").forEach((el) => {
@@ -426,10 +497,8 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
       el.classList.toggle("done", t < this.trial);
     });
 
-    if (this.trial === 3) {
-      this.mysteryRenderer.resize();
-      this._renderMysteryPreview();
-    }
+    this._syncFinaleTreeVisuals();
+    this._syncFinaleOverlayVisibility();
   }
 
   _verifyTrial1() {
@@ -577,7 +646,7 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
 
       if (this.mysteryIndex >= this.config.finale.mysteries.length) {
         this.onDialogue("THE MASTER SEAL OF QUADRA IS WHOLE! Every theorem, invariant, and lineage branch has been restored.");
-        this.mysteryPanel.style.display = "none";
+        this._syncFinaleOverlayVisibility();
         this.actionBar.innerHTML = "";
         const finishBtn = document.createElement("button");
         finishBtn.className = "cad-btn cad-btn-emerald pulse-cta";
@@ -586,7 +655,10 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
         this.actionBar.appendChild(finishBtn);
       } else {
         this.onDialogue(`Exact match! ${nodeId.replace("_", " ")} is the most specific guaranteed classification. Inspect Blueprint #0${this.mysteryIndex + 1}.`);
+        this.mysteryDismissed = false;
         this._buildActionBar();
+        this._syncFinaleTreeVisuals();
+        this._syncFinaleOverlayVisibility();
         this._renderMysteryPreview();
       }
     } else {
@@ -644,7 +716,7 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
     }
 
     // Draw organic glowing Crystalline & Brass Tree of Lineage Trunk + Canopy Boughs beneath the nodes!
-    this._drawCrystallineTreeSilhouette(ctx, nodeMap, tSec);
+    this._drawCrystallineTreeSilhouette(ctx, nodeMap, timeSec);
 
     // Draw standard lineage Bezier bough conduits (respecting active Branch Lens spotlight!)
     const lensNodes = this._getBranchNodeSet(this.activeBranchLens);

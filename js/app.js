@@ -75,6 +75,8 @@ window.Quadra.GameApp = class GameApp {
     this.calibrationMode = false;
     this.invariantsObserved = false;
     this.guidedCheckPassed = false;
+    this.guidedBarDismissed = false;
+    this.mobileDockTab = "canvas"; // canvas | switches | inspector
     this.activeInspectorLens = "sides"; // sides | angles | diagonals | midsegment | invariants
     this.activeCanvasHighlight = "sides"; // sides | angles | diagonals | midsegment | null
     this.prologueLens = "angles"; // sides | angles | none
@@ -381,6 +383,33 @@ window.Quadra.GameApp = class GameApp {
       });
     });
 
+    // Dismiss (X) & Reopen Pill for Guided Lab Steps / Questions
+    const btnHideGuided = document.getElementById("btn-hide-guided-bar");
+    if (btnHideGuided) {
+      btnHideGuided.addEventListener("click", () => {
+        this.audio.playClick(440);
+        this.guidedBarDismissed = true;
+        this._syncGuidedBarVisibility(true);
+      });
+    }
+    const btnShowGuided = document.getElementById("btn-show-guided-bar");
+    if (btnShowGuided) {
+      btnShowGuided.addEventListener("click", () => {
+        this.audio.playClick(600);
+        this.guidedBarDismissed = false;
+        this._syncGuidedBarVisibility(true);
+      });
+    }
+
+    // Mobile Dock Switcher Tabs (<= 960px)
+    document.querySelectorAll("#mobile-dock-tabs [data-mob-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.mobTab || "canvas";
+        this.audio.playSnap();
+        this.setMobileDockTab(tab);
+      });
+    });
+
     // Bind composite proximity interactivity on Victory Screen plaques
     this._bindVictoryCompositeFX();
 
@@ -452,7 +481,7 @@ window.Quadra.GameApp = class GameApp {
     this.titleRenderer.resize();
     if (this.cutscene) this.cutscene.resize();
     this.cadRenderer.resize();
-    this.solver.setBounds(this.cadRenderer.width, this.cadRenderer.height);
+    this.cadRenderer.syncSolverBounds(this.solver);
     this.victoryRenderer.resize();
     this.nodeGraph.resize();
   }
@@ -539,10 +568,12 @@ window.Quadra.GameApp = class GameApp {
     this.calibrationMode = false;
     this.invariantsObserved = false;
     this.guidedCheckPassed = false;
+    this.guidedBarDismissed = false;
     this.stageDragDistance = 0;
     this.draggingVertex = null;
     this.hoveredVertex = null;
     this.setPartLockMode("none", false);
+    this.setMobileDockTab("canvas");
 
     this._applyWorkstationDistrictBackdrop(stateId);
 
@@ -553,6 +584,7 @@ window.Quadra.GameApp = class GameApp {
     const vpToolbar = document.getElementById("viewport-toolbar");
     const btnSnapGrid = document.getElementById("btn-snap-grid");
     const btnResetMesh = document.getElementById("btn-reset-mesh");
+    const mobileTabs = document.getElementById("mobile-dock-tabs");
 
     if (stateId === "PROLOGUE") {
       bodyEl.classList.add("prologue-mode");
@@ -562,6 +594,7 @@ window.Quadra.GameApp = class GameApp {
       if (vpToolbar) vpToolbar.classList.remove("hidden");
       if (btnSnapGrid) btnSnapGrid.classList.add("hidden");
       if (btnResetMesh) btnResetMesh.classList.add("hidden");
+      if (mobileTabs) mobileTabs.classList.add("hidden");
 
       this.prologueDragSeconds = 0;
       this.prologueDraggedHandles.clear();
@@ -590,7 +623,7 @@ window.Quadra.GameApp = class GameApp {
       this._resizeAll();
       requestAnimationFrame(() => {
         this._resizeAll();
-        this.solver.setBounds(this.cadRenderer.width, this.cadRenderer.height);
+        this.cadRenderer.syncSolverBounds(this.solver);
         this.solver.setState("FREE_QUAD", true);
       });
       return;
@@ -602,12 +635,12 @@ window.Quadra.GameApp = class GameApp {
     if (vpToolbar) vpToolbar.classList.remove("hidden");
     if (btnSnapGrid) btnSnapGrid.classList.remove("hidden");
     if (btnResetMesh) btnResetMesh.classList.remove("hidden");
+    if (mobileTabs) mobileTabs.classList.remove("hidden");
 
     if (stateId === "SANDBOX") {
       sandboxBanner.classList.remove("hidden");
       sandboxPresets.classList.remove("hidden");
-      const glb = document.getElementById("guided-lab-bar");
-      if (glb) glb.classList.add("hidden");
+      this._syncGuidedBarVisibility(false);
       const hudNameEl = document.querySelector("#screen-workstation .vero-name");
       if (hudNameEl) hudNameEl.textContent = "MASTER VERO // SANDBOX";
       document.getElementById("hud-stage-badge").textContent = "SANDBOX // FREE-DRAW CAD ENGINE";
@@ -631,7 +664,7 @@ window.Quadra.GameApp = class GameApp {
       this._resizeAll();
       requestAnimationFrame(() => {
         this._resizeAll();
-        this.solver.setBounds(this.cadRenderer.width, this.cadRenderer.height);
+        this.cadRenderer.syncSolverBounds(this.solver);
       });
       return;
     }
@@ -672,11 +705,12 @@ window.Quadra.GameApp = class GameApp {
     this._renderInvariantsChecklist();
     this._updateSolverFooter();
     this._syncGuidedLabBar();
+    this._syncMobileDockBadges();
     this.typeDialogue("hud-dialogue-text", stage.discoveryDialogue);
     this._resizeAll();
     requestAnimationFrame(() => {
       this._resizeAll();
-      this.solver.setBounds(this.cadRenderer.width, this.cadRenderer.height);
+      this.cadRenderer.syncSolverBounds(this.solver);
       this.solver.setState(stage.initialState, true);
     });
   }
@@ -1023,7 +1057,35 @@ window.Quadra.GameApp = class GameApp {
   /**
    * Live Step-by-Step Guided Lab Bar inside the Workstation Viewport:
    * Delivers ONE bite-sized cue at a time while the interactive CAD lab stays 100% live!
+   * Supports hiding via the X button and reopening anytime via #btn-show-guided-bar.
    */
+  _syncGuidedBarVisibility(hasGuide) {
+    const bar = document.getElementById("guided-lab-bar");
+    const reopen = document.getElementById("btn-show-guided-bar");
+    if (!bar || !reopen) return;
+    if (!hasGuide) {
+      bar.classList.add("hidden");
+      reopen.classList.add("hidden");
+      return;
+    }
+    if (this.guidedBarDismissed) {
+      bar.classList.add("hidden");
+      reopen.classList.remove("hidden");
+    } else {
+      bar.classList.remove("hidden");
+      reopen.classList.add("hidden");
+    }
+  }
+
+  _updateReopenPill(badgeText, isQuestionWaiting) {
+    const reopen = document.getElementById("btn-show-guided-bar");
+    const badge = document.getElementById("reopen-glb-badge");
+    const label = document.getElementById("reopen-glb-label");
+    if (badge) badge.textContent = badgeText || "STEPS";
+    if (label) label.textContent = isQuestionWaiting ? "OPEN QUESTION" : "SHOW STEPS & GUIDE";
+    if (reopen) reopen.classList.toggle("has-alert", !!isQuestionWaiting);
+  }
+
   _syncGuidedLabBar() {
     const bar = document.getElementById("guided-lab-bar");
     if (!bar) return;
@@ -1032,11 +1094,11 @@ window.Quadra.GameApp = class GameApp {
     const gl = chapter && chapter.guidedLab;
 
     if (!gl || this.currentScreen === "SANDBOX") {
-      bar.classList.add("hidden");
+      this._syncGuidedBarVisibility(false);
+      this._syncMobileDockBadges();
       return;
     }
 
-    bar.classList.remove("hidden");
     const badgeEl = document.getElementById("glb-step-badge");
     const purposeEl = document.getElementById("glb-purpose");
     const cueEl = document.getElementById("glb-cue-text");
@@ -1054,6 +1116,8 @@ window.Quadra.GameApp = class GameApp {
         cueEl.textContent = "Great job! Click [ENTER ACT I: THE AQUEDUCT GATE →] below to meet Lyra!";
         detailEl.textContent = "Every quadrilateral's interior angles sum to 360°, but only constraints stop the stone from warping.";
         checkArea.classList.add("hidden");
+        this._updateReopenPill("DONE ✓", false);
+        this._syncGuidedBarVisibility(true);
         return;
       }
       if (this.prologueUnlocked) {
@@ -1068,6 +1132,8 @@ window.Quadra.GameApp = class GameApp {
           cta.classList.add("pulse-cta");
           this._syncGuidedLabBar();
         });
+        this._updateReopenPill("CHECK READY", true);
+        this._syncGuidedBarVisibility(true);
         return;
       }
       checkArea.classList.add("hidden");
@@ -1075,6 +1141,8 @@ window.Quadra.GameApp = class GameApp {
       badgeEl.textContent = stepObj.badge;
       cueEl.textContent = stepObj.cue;
       detailEl.textContent = stepObj.detail;
+      this._updateReopenPill(stepObj.badge, false);
+      this._syncGuidedBarVisibility(true);
       return;
     }
 
@@ -1089,8 +1157,11 @@ window.Quadra.GameApp = class GameApp {
     if (this.calibrationMode) {
       checkArea.classList.add("hidden");
       badgeEl.textContent = "CALIBRATION ACTIVE";
-      cueEl.textContent = "Use the Right Dock to enter the missing dimensions and click [VERIFY BLUEPRINT].";
+      cueEl.textContent = "Use the Inspector / Puzzle panel to enter the missing dimensions and tap [VERIFY BLUEPRINT].";
       detailEl.textContent = "Once verified, your Sigil will mint and lead directly into the next story scene!";
+      this._updateReopenPill("CALIBRATION", false);
+      this._syncGuidedBarVisibility(true);
+      this._syncMobileDockBadges();
       return;
     }
 
@@ -1099,11 +1170,13 @@ window.Quadra.GameApp = class GameApp {
       badgeEl.textContent = gl.step1.badge;
       cueEl.textContent = gl.step1.cue;
       detailEl.textContent = gl.step1.detail;
+      this._updateReopenPill(gl.step1.badge, false);
     } else if (!this.invariantsObserved) {
       checkArea.classList.add("hidden");
       badgeEl.textContent = gl.step2.badge;
       cueEl.textContent = gl.step2.cue;
       detailEl.textContent = gl.step2.detail;
+      this._updateReopenPill(gl.step2.badge, false);
     } else if (!this.guidedCheckPassed) {
       badgeEl.textContent = gl.check.badge;
       cueEl.textContent = gl.check.question;
@@ -1113,12 +1186,52 @@ window.Quadra.GameApp = class GameApp {
         this._renderInvariantsChecklist();
         this._syncGuidedLabBar();
       });
+      this._updateReopenPill("CHECK READY", true);
     } else {
       checkArea.classList.add("hidden");
       badgeEl.textContent = gl.step4.badge;
       cueEl.textContent = gl.step4.cue;
       detailEl.textContent = gl.step4.detail;
+      this._updateReopenPill(gl.step4.badge, false);
     }
+    this._syncGuidedBarVisibility(true);
+    this._syncMobileDockBadges();
+  }
+
+  setMobileDockTab(tab) {
+    const valid = tab === "switches" || tab === "inspector" ? tab : "canvas";
+    this.mobileDockTab = valid;
+    const bodyEl = document.getElementById("workstation-body");
+    if (bodyEl) {
+      bodyEl.classList.remove("mob-panel-canvas", "mob-panel-switches", "mob-panel-inspector");
+      bodyEl.classList.add(`mob-panel-${valid}`);
+    }
+    document.querySelectorAll("#mobile-dock-tabs [data-mob-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mobTab === valid);
+    });
+    requestAnimationFrame(() => {
+      this._resizeAll();
+    });
+  }
+
+  _syncMobileDockBadges() {
+    const dotSw = document.getElementById("mob-dot-switches");
+    const dotIns = document.getElementById("mob-dot-inspector");
+    const insLbl = document.getElementById("mob-inspector-label");
+    if (insLbl) insLbl.textContent = this.calibrationMode ? "PUZZLE" : "INSPECTOR";
+
+    const stage = this.config.stages[this.currentScreen];
+    if (!stage || this.currentScreen === "PROLOGUE" || this.currentScreen === "SANDBOX") {
+      if (dotSw) dotSw.classList.add("hidden");
+      if (dotIns) dotIns.classList.add("hidden");
+      return;
+    }
+    const reqMet =
+      this.solver.state === stage.targetState &&
+      (!stage.requiredSwitches.includes("showDiagonals") || this.switches.showDiagonals);
+
+    if (dotSw) dotSw.classList.toggle("hidden", reqMet || this.calibrationMode);
+    if (dotIns) dotIns.classList.toggle("hidden", !(this.calibrationMode || (this.invariantsObserved && this.guidedCheckPassed)));
   }
 
   _renderInlineLabCheck(chk, checkArea, optsEl, fbEl, onPass) {
@@ -1176,6 +1289,10 @@ window.Quadra.GameApp = class GameApp {
     this._renderSwitches();
     const vpToolbar = document.getElementById("viewport-toolbar");
     if (vpToolbar) vpToolbar.classList.add("hidden");
+    if (window.innerWidth <= 960) {
+      this.guidedBarDismissed = true;
+      this.setMobileDockTab("inspector");
+    }
     this._syncGuidedLabBar();
 
     document.getElementById("inspector-discovery").classList.add("hidden");
@@ -1219,6 +1336,9 @@ window.Quadra.GameApp = class GameApp {
     this._renderSwitches();
     const vpToolbar = document.getElementById("viewport-toolbar");
     if (vpToolbar) vpToolbar.classList.remove("hidden");
+    if (window.innerWidth <= 960) {
+      this.setMobileDockTab("canvas");
+    }
     this._syncGuidedLabBar();
     const stage = this.config.stages[this.currentScreen];
     if (stage) this.typeDialogue("hud-dialogue-text", stage.discoveryDialogue);
@@ -1384,9 +1504,10 @@ window.Quadra.GameApp = class GameApp {
     return this.cadRenderer.screenToWorld(sx, sy);
   }
 
-  _hitTestVertex(worldPt) {
+  _hitTestVertex(worldPt, isTouch = false) {
     let bestKey = null;
-    let bestDist = 26;
+    const scale = this.cadRenderer.viewScale || 1;
+    let bestDist = (isTouch ? 42 : 26) / scale;
     for (const k of ["A", "B", "C", "D"]) {
       const v = this.solver.displayVertices[k];
       const d = Math.hypot(worldPt.x - v.x, worldPt.y - v.y);
@@ -1401,7 +1522,7 @@ window.Quadra.GameApp = class GameApp {
   _onCanvasPointerDown(e) {
     if (this.calibrationMode) return;
     const worldPt = this._getPointerWorld(e);
-    const hit = this._hitTestVertex(worldPt);
+    const hit = this._hitTestVertex(worldPt, e.pointerType === "touch");
     if (hit) {
       this.draggingVertex = hit;
       this._lastDragPt = worldPt;

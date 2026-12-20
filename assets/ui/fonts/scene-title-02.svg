@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 42">
+  <defs>
+    <linearGradient id="st2Violet" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5E1FF"/>
+      <stop offset="40%" stop-color="#D8A7FF"/>
+      <stop offset="75%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#E9D5FF"/>
+    </linearGradient>
+    <linearGradient id="st2Gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBE0"/>
+      <stop offset="40%" stop-color="#FAD477"/>
+      <stop offset="100%" stop-color="#C8913A"/>
+    </linearGradient>
+    <filter id="st2Emb" x="-5%" y="-20%" width="110%" height="145%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.3" flood-color="#07020E" flood-opacity="0.95"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#A855F7" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+  <g filter="url(#st2Emb)">
+    <text x="6" y="27.5" font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14.5" font-weight="800" letter-spacing="2.4"
+          fill="url(#st2Gold)" stroke="#38220B" stroke-width="0.95" paint-order="stroke">SCENE II / V</text>
+    <polygon points="128,22 133,17 138,22 133,27" fill="#C084FC" stroke="#2D1245" stroke-width="0.9"/>
+    <text x="148" y="27.5" font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14" font-weight="800" letter-spacing="2.4"
+          fill="url(#st2Violet)" stroke="#230E3B" stroke-width="0.95" paint-order="stroke">THE SKEW · SKY-QUAKE</text>
+  </g>
+</svg>

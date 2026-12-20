@@ -1,0 +1,24 @@
+1. Ren — The Apprentice Architect
+Story Role: The protagonist and player avatar. An uncertified apprentice suddenly entrusted with the CAD Gauntlet and Property Codex when the senior engineers are trapped.
+Learning Purpose: Represents the student. Ren’s journey from self-doubt to mastery mirrors the learner’s progression—moving from basic observation to actively manipulating shapes, proving invariants, and synthesizing the entire quadrilateral hierarchy.
+Key Function: Drives the action forward, asks the questions students are thinking, and serves as the bridge between geometric theory (the Codex) and practical application (fixing the city).
+2. Master Vero — The Chief Architect
+Story Role: The mentor and head of the Architects' Guild. Guides Ren remotely from the Guild Observatory and carries the weight of Quadra’s history—including his past with Kaelen.
+Learning Purpose: Represents the teacher / facilitator. He provides structured scaffolding, delivers mission briefings, offers hints when students get stuck, and validates mastery at the end of the expedition.
+Key Function: Sets the stakes, introduces the Property Codex, and provides the emotional anchor for the Guild’s philosophy that precision protects the city.
+3. Lyra — The Aqueduct Runner
+Story Role: The energetic courier and field engineer stationed at the Aqueduct Gate. She is the first ally Ren helps and the one who discovers the mysterious violet metal shard.
+Learning Purpose: Anchors Act I: Parallelograms & Special Parallelograms (Rectangles, Rhombi, Squares). She illustrates why a basic parallelogram isn't always structurally rigid and why locking 90° angles or equal sides matters in real-world engineering.
+Key Function: Injects urgency and energy into the opening act, and kicks off the mystery plot by proving The Skew wasn't a natural disaster.
+4. Bram — The Iron Forger
+Story Role: The steady, experienced smith maintaining the Iron Viaduct. He recognizes the violet shard as Kaelen’s resonance-forged alloy.
+Learning Purpose: Anchors Act II: Trapezoids & the Midsegment Theorem. His sagging suspension bridge demonstrates the need for exact calculation—specifically averaging parallel bases to find the midsegment—rather than guessing.
+Key Function: Grounding presence who slows the pace just enough to reveal the lore of The Architect’s Pact, shifting the story from a disaster mission to a personal mystery.
+5. Vex — The Sky-Glider
+Story Role: The sharp-eyed aerial scout patrolling the Upper Wind-Gates. His radio intercepts Kaelen’s direct transmission to Ren.
+Learning Purpose: Anchors Act III: Kites & Symmetry. His malfunctioning glider and lopsided wind-gates highlight the importance of adjacent equal sides, line symmetry, and perpendicular diagonals for balance and aerodynamics.
+Key Function: Adds wit and momentum before the climax, and serves as the direct trigger that brings Ren face-to-face with Kaelen at the Tree of Lineage.
+6. Kaelen — The Unbound
+Story Role: The morally gray antagonist and Master Vero’s former prodigy. Granted free will under The Architect’s Pact on the condition that he never harm a citizen, he triggered The Skew to target the Master Seal and force Quadra to "evolve."
+Learning Purpose: Anchors the Finale: The Tree of Lineage (Quadrilateral Hierarchy) and represents conceptual challenge / misconceptions. He forces students to move beyond memorizing isolated formulas and actually prove how all quadrilaterals connect.
+Key Function: Gives the math emotional and philosophical stakes—every correct proof directly refutes his belief that geometric rules are just "crutches."

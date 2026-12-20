@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 46">
+  <defs>
+    <linearGradient id="g_fontnavrostersvg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFCE6"/>
+      <stop offset="28%" stop-color="#FCE089"/>
+      <stop offset="58%" stop-color="#CF963D"/>
+      <stop offset="84%" stop-color="#91601E"/>
+      <stop offset="100%" stop-color="#FFE79E"/>
+    </linearGradient>
+    <filter id="f_fontnavrostersvg" x="-8%" y="-20%" width="116%" height="145%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.2" flood-color="#050402" flood-opacity="0.95"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#F6C95E" flood-opacity="0.34"/>
+    </filter>
+  </defs>
+  <g filter="url(#f_fontnavrostersvg)">
+    
+    <text x="115" y="30" text-anchor="middle"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14.2" font-weight="800" letter-spacing="1.9"
+          fill="url(#g_fontnavrostersvg)" stroke="#35200A" stroke-width="1.1" paint-order="stroke">STUDENT ROSTER</text>
+    
+  </g>
+</svg>

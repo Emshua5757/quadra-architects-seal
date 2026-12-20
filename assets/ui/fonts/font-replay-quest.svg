@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 46">
+  <defs>
+    <linearGradient id="g_fontreplayquestsvg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="28%" stop-color="#F3EAD4"/>
+      <stop offset="58%" stop-color="#CFB68A"/>
+      <stop offset="84%" stop-color="#8E744B"/>
+      <stop offset="100%" stop-color="#FFF5D8"/>
+    </linearGradient>
+    <filter id="f_fontreplayquestsvg" x="-10%" y="-22%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#050301" flood-opacity="0.96"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#F6C95E" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#f_fontreplayquestsvg)">
+    <text x="115" y="31" text-anchor="middle"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14" font-weight="800" letter-spacing="3.2"
+          fill="url(#g_fontreplayquestsvg)" stroke="#35200A" stroke-width="1.35" paint-order="stroke">REPLAY EXPEDITION</text>
+  </g>
+</svg>

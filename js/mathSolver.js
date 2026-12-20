@@ -26,6 +26,31 @@ window.Quadra.ParametricSolver = class ParametricSolver {
     this._rectHeight = 150;
     this._squareSign = 1;
     this._rhombusAngle = (68 * Math.PI) / 180;
+
+    // Interactive Part Locks ("none" | "sides" | "angles") for easier CAD manipulation
+    this.partLockMode = "none";
+    this._lockedSideLengths = null; // { AB, BC, CD, DA }
+  }
+
+  setPartLockMode(mode) {
+    const valid = mode === "sides" || mode === "angles" ? mode : "none";
+    this.partLockMode = valid;
+    if (valid === "sides") {
+      this._captureLockedSides();
+    } else {
+      this._lockedSideLengths = null;
+    }
+    return this.partLockMode;
+  }
+
+  _captureLockedSides() {
+    const v = this.vertices;
+    this._lockedSideLengths = {
+      AB: this._dist(v.A, v.B),
+      BC: this._dist(v.B, v.C),
+      CD: this._dist(v.C, v.D),
+      DA: this._dist(v.D, v.A)
+    };
   }
 
   _cloneVerts(v) {
@@ -126,6 +151,13 @@ window.Quadra.ParametricSolver = class ParametricSolver {
    * vertices when sensible so the transformation feels organic.
    */
   setState(newState, useFreshPreset = false) {
+    this._applyStateTransition(newState, useFreshPreset);
+    if (this.partLockMode === "sides") {
+      this._captureLockedSides();
+    }
+  }
+
+  _applyStateTransition(newState, useFreshPreset = false) {
     this.state = newState;
     if (useFreshPreset) {
       this.vertices = this._getDefaultVertices(newState);
@@ -270,6 +302,7 @@ window.Quadra.ParametricSolver = class ParametricSolver {
 
   resetCurrentState() {
     this.vertices = this._getDefaultVertices(this.state);
+    if (this.partLockMode === "sides") this._captureLockedSides();
   }
 
   /** Advance smooth 60 FPS visual interpolation */
@@ -296,6 +329,14 @@ window.Quadra.ParametricSolver = class ParametricSolver {
 
     const prev = this._cloneVerts(this.vertices);
     let next = this._cloneVerts(this.vertices);
+
+    // Delegate to exact Part-Lock solvers when student locks Sides or Angles
+    if (this.partLockMode === "sides") {
+      return this._dragWithLockedSides(key, target, prev);
+    }
+    if (this.partLockMode === "angles") {
+      return this._dragWithLockedAngles(key, target, prev);
+    }
 
     switch (this.state) {
       case "FREE_QUAD": {
@@ -815,5 +856,359 @@ window.Quadra.ParametricSolver = class ParametricSolver {
       this.vertices[k].x -= cx;
       this.vertices[k].y -= cy;
     }
+  }
+
+  // ==================== PART-LOCK SOLVERS (LOCK SIDES / LOCK ANGLES) ====================
+
+  _circleIntersectionClosest(c1, r1, c2, r2, refPt) {
+    const dx = c2.x - c1.x;
+    const dy = c2.y - c1.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 1e-4 || d > r1 + r2 - 0.5 || d < Math.abs(r1 - r2) + 0.5) return null;
+    const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+    const h2 = r1 * r1 - a * a;
+    if (h2 < 0) return null;
+    const h = Math.sqrt(h2);
+    const xm = c1.x + (a * dx) / d;
+    const ym = c1.y + (a * dy) / d;
+    const rx = (-dy * h) / d;
+    const ry = (dx * h) / d;
+    const p1 = { x: xm + rx, y: ym + ry };
+    const p2 = { x: xm - rx, y: ym - ry };
+    return this._dist(p1, refPt) <= this._dist(p2, refPt) ? p1 : p2;
+  }
+
+  _rotateRigidAroundCenter(key, target, prev) {
+    const cx = (prev.A.x + prev.B.x + prev.C.x + prev.D.x) / 4;
+    const cy = (prev.A.y + prev.B.y + prev.C.y + prev.D.y) / 4;
+    const oldAng = Math.atan2(prev[key].y - cy, prev[key].x - cx);
+    const newAng = Math.atan2(target.y - cy, target.x - cx);
+    const dAng = newAng - oldAng;
+    const cos = Math.cos(dAng);
+    const sin = Math.sin(dAng);
+    const next = {};
+    for (const k of ["A", "B", "C", "D"]) {
+      const rx = prev[k].x - cx;
+      const ry = prev[k].y - cy;
+      next[k] = {
+        x: cx + rx * cos - ry * sin,
+        y: cy + rx * sin + ry * cos
+      };
+    }
+    if (this._allInBounds(next) && this._isValidSimpleQuad(next)) {
+      this.vertices = next;
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * LOCK SIDES MODE:
+   * Freezes all 4 side lengths (|AB|, |BC|, |CD|, |DA|) so dragging only flexes angles
+   * (or rotates rigid-truss shapes whose angles are uniquely fixed by their sides).
+   */
+  _dragWithLockedSides(key, target, prev) {
+    if (!this._lockedSideLengths) this._captureLockedSides();
+    const L = this._lockedSideLengths;
+    const next = this._cloneVerts(prev);
+
+    if (this.state === "FREE_QUAD") {
+      // Exact 4-bar brass linkage solver: keep opposite edge anchored, move dragged corner on circle,
+      // solve adjacent corner by circle-circle intersection.
+      const ring = ["A", "B", "C", "D"];
+      const edgeLens = [L.AB, L.BC, L.CD, L.DA]; // edge i connects ring[i] -> ring[(i+1)%4]
+      const idx = ring.indexOf(key);
+      const prevIdx = (idx + 3) % 4;
+      const nextIdx = (idx + 1) % 4;
+      const oppIdx = (idx + 2) % 4;
+
+      const kPrev = ring[prevIdx];
+      const kNext = ring[nextIdx];
+      const kOpp = ring[oppIdx];
+
+      const rPivot = edgeLens[prevIdx]; // |kPrev -> key|
+      const rNext = edgeLens[idx];      // |key -> kNext|
+      const rOpp = edgeLens[nextIdx];   // |kNext -> kOpp|
+
+      const dir = this._sub(target, prev[kPrev]);
+      const dLen = this._len(dir);
+      if (dLen < 1) return false;
+
+      const tryAngle = (ang) => {
+        const candKey = {
+          x: prev[kPrev].x + Math.cos(ang) * rPivot,
+          y: prev[kPrev].y + Math.sin(ang) * rPivot
+        };
+        const solvedNext = this._circleIntersectionClosest(candKey, rNext, prev[kOpp], rOpp, prev[kNext]);
+        if (!solvedNext) return null;
+        const cand = this._cloneVerts(prev);
+        cand[key] = candKey;
+        cand[kNext] = solvedNext;
+        if (this._allInBounds(cand) && this._isValidSimpleQuad(cand)) return cand;
+        return null;
+      };
+
+      const targetAng = Math.atan2(dir.y, dir.x);
+      const direct = tryAngle(targetAng);
+      if (direct) {
+        this.vertices = direct;
+        return true;
+      }
+
+      // Smoothly clamp to the furthest valid linkage angle along the arc so dragging never feels sticky
+      const startAng = Math.atan2(prev[key].y - prev[kPrev].y, prev[key].x - prev[kPrev].x);
+      let diff = targetAng - startAng;
+      while (diff <= -Math.PI) diff += Math.PI * 2;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+
+      let lo = 0;
+      let hi = 1;
+      let best = null;
+      for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) * 0.5;
+        const cand = tryAngle(startAng + diff * mid);
+        if (cand) {
+          best = cand;
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      if (best) {
+        this.vertices = best;
+        return true;
+      }
+      return false;
+    }
+
+    if (this.state === "PARALLELOGRAM" || this.state === "RHOMBUS") {
+      const lenAB = L.AB;
+      const lenAD = L.DA;
+      if (key === "D") {
+        const dir = this._sub(target, prev.A);
+        const d = this._len(dir);
+        if (d < 1) return false;
+        next.D = this._add(prev.A, this._scale(dir, lenAD / d));
+        next.C = this._sub(this._add(prev.B, next.D), prev.A);
+      } else if (key === "C") {
+        const dir = this._sub(target, prev.B);
+        const d = this._len(dir);
+        if (d < 1) return false;
+        next.C = this._add(prev.B, this._scale(dir, lenAD / d));
+        next.D = this._sub(this._add(prev.A, next.C), prev.B);
+      } else if (key === "B") {
+        const dir = this._sub(target, prev.A);
+        const d = this._len(dir);
+        if (d < 1) return false;
+        next.B = this._add(prev.A, this._scale(dir, lenAB / d));
+        next.C = this._sub(this._add(next.B, prev.D), prev.A);
+      } else {
+        const dir = this._sub(target, prev.B);
+        const d = this._len(dir);
+        if (d < 1) return false;
+        next.A = this._add(prev.B, this._scale(dir, lenAB / d));
+        next.D = this._sub(this._add(next.A, prev.C), prev.B);
+      }
+      if (this._allInBounds(next) && this._isValidSimpleQuad(next)) {
+        this.vertices = next;
+        return true;
+      }
+      return false;
+    }
+
+    if (this.state === "KITE") {
+      const L1 = L.AB; // |AB| = |AD|
+      const L2 = L.BC; // |CB| = |CD|
+      const axisVec = this._sub(prev.C, prev.A);
+      const axisLen = this._len(axisVec) || 1;
+      const s = { x: axisVec.x / axisLen, y: axisVec.y / axisLen };
+      const perp = { x: -s.y, y: s.x };
+
+      if (key === "B" || key === "D") {
+        const dir = this._sub(target, prev.A);
+        const d = this._len(dir);
+        if (d < 1) return false;
+        const cand = this._add(prev.A, this._scale(dir, L1 / d));
+        const along = this._dot(this._sub(cand, prev.A), s);
+        const signedPerp = this._dot(this._sub(cand, prev.A), perp);
+        const h = Math.abs(signedPerp);
+        if (along < 14 || h < 26 || h >= L2 - 12) return false;
+        const rem = Math.sqrt(L2 * L2 - h * h);
+        const E = this._add(prev.A, this._scale(s, along));
+        next.C = this._add(E, this._scale(s, rem));
+        if (key === "B") {
+          next.B = cand;
+          next.D = this._sub(this._scale(E, 2), cand);
+        } else {
+          next.D = cand;
+          next.B = this._sub(this._scale(E, 2), cand);
+        }
+      } else {
+        // Dragging A or C along the symmetry axis flexes the kite angles while keeping L1, L2 exact
+        const anchor = key === "C" ? prev.A : prev.C;
+        const dirSign = key === "C" ? 1 : -1;
+        let distAC = this._dot(this._sub(target, anchor), this._scale(s, dirSign));
+        const minAC = Math.abs(L1 - L2) + 26;
+        const maxAC = L1 + L2 - 22;
+        if (minAC >= maxAC) return this._rotateRigidAroundCenter(key, target, prev);
+        distAC = Math.max(minAC, Math.min(maxAC, distAC));
+
+        const newA = key === "C" ? prev.A : this._sub(prev.C, this._scale(s, distAC));
+        const newC = key === "C" ? this._add(prev.A, this._scale(s, distAC)) : prev.C;
+        const along = (L1 * L1 + distAC * distAC - L2 * L2) / (2 * distAC);
+        const h2 = L1 * L1 - along * along;
+        if (h2 < 26 * 26) return false;
+        const h = Math.sqrt(h2);
+        const bSideSign = this._dot(this._sub(prev.B, prev.A), perp) >= 0 ? 1 : -1;
+        const E = this._add(newA, this._scale(s, along));
+        next.A = newA;
+        next.C = newC;
+        next.B = this._add(E, this._scale(perp, bSideSign * h));
+        next.D = this._sub(E, this._scale(perp, bSideSign * h));
+      }
+
+      if (this._allInBounds(next) && this._isValidSimpleQuad(next)) {
+        this.vertices = next;
+        return true;
+      }
+      return false;
+    }
+
+    // RECTANGLE, SQUARE, TRAPEZOID, ISO_TRAPEZOID: all 4 sides locked uniquely determines angles -> rotate smoothly
+    return this._rotateRigidAroundCenter(key, target, prev);
+  }
+
+  /**
+   * LOCK ANGLES MODE:
+   * Freezes all 4 interior angles (∠A, ∠B, ∠C, ∠D) so dragging ONLY scales/adjusts side lengths.
+   */
+  _dragWithLockedAngles(key, target, prev) {
+    const next = this._cloneVerts(prev);
+
+    if (this.state === "PARALLELOGRAM" || this.state === "RECTANGLE") {
+      const vAB = this._sub(prev.B, prev.A);
+      const vAD = this._sub(prev.D, prev.A);
+      const lenAB = this._len(vAB) || 1;
+      const lenAD = this._len(vAD) || 1;
+      const u = { x: vAB.x / lenAB, y: vAB.y / lenAB };
+      const v = { x: vAD.x / lenAD, y: vAD.y / lenAD };
+      const det = u.x * v.y - u.y * v.x;
+      if (Math.abs(det) < 1e-4) return false;
+
+      const nBase = { x: u.y, y: -u.x };
+      const syncRectHeight = () => {
+        if (this.state === "RECTANGLE") {
+          this._rectHeight = this._dot(this._sub(next.D, next.A), nBase);
+        }
+      };
+
+      if (key === "B") {
+        let s = this._dot(this._sub(target, prev.A), u);
+        s = Math.max(60, Math.min(340, s));
+        next.B = this._add(prev.A, this._scale(u, s));
+        next.C = this._add(next.B, vAD);
+      } else if (key === "D") {
+        let t = this._dot(this._sub(target, prev.A), v);
+        t = Math.max(60, Math.min(300, t));
+        next.D = this._add(prev.A, this._scale(v, t));
+        next.C = this._add(prev.B, this._scale(v, t));
+        syncRectHeight();
+      } else if (key === "C") {
+        const rel = this._sub(target, prev.A);
+        let s = (rel.x * v.y - rel.y * v.x) / det;
+        let t = (u.x * rel.y - u.y * rel.x) / det;
+        s = Math.max(60, Math.min(340, s));
+        t = Math.max(60, Math.min(300, t));
+        next.B = this._add(prev.A, this._scale(u, s));
+        next.D = this._add(prev.A, this._scale(v, t));
+        next.C = this._add(next.B, this._scale(v, t));
+        syncRectHeight();
+      } else {
+        // Dragging A anchored at C
+        const rel = this._sub(prev.C, target);
+        let s = (rel.x * v.y - rel.y * v.x) / det;
+        let t = (u.x * rel.y - u.y * rel.x) / det;
+        s = Math.max(60, Math.min(340, s));
+        t = Math.max(60, Math.min(300, t));
+        next.A = this._sub(this._sub(prev.C, this._scale(u, s)), this._scale(v, t));
+        next.B = this._sub(prev.C, this._scale(v, t));
+        next.D = this._sub(prev.C, this._scale(u, s));
+        syncRectHeight();
+      }
+
+      if (this._allInBounds(next) && this._isValidSimpleQuad(next)) {
+        this.vertices = next;
+        return true;
+      }
+      return false;
+    }
+
+    if ((this.state === "TRAPEZOID" || this.state === "ISO_TRAPEZOID") && (key === "D" || key === "C")) {
+      // Slide parallel top beam DC along the exact fixed leg rays uAD and uBC -> all 4 angles stay 100% locked!
+      const vAB = this._sub(prev.B, prev.A);
+      const lenAB = this._len(vAB) || 1;
+      const u = { x: vAB.x / lenAB, y: vAB.y / lenAB };
+      const n = { x: u.y, y: -u.x };
+      const vAD = this._sub(prev.D, prev.A);
+      const vBC = this._sub(prev.C, prev.B);
+      const uAD = this._scale(vAD, 1 / (this._len(vAD) || 1));
+      const uBC = this._scale(vBC, 1 / (this._len(vBC) || 1));
+      const dotAD = this._dot(uAD, n);
+      const dotBC = this._dot(uBC, n);
+      if (Math.abs(dotAD) < 0.12 || Math.abs(dotBC) < 0.12) return false;
+
+      let h = this._dot(this._sub(target, prev.A), n);
+      const sign = this._dot(vAD, n) >= 0 ? 1 : -1;
+      if (Math.sign(h) !== sign || Math.abs(h) < 48) h = sign * 48;
+
+      const tAD = h / dotAD;
+      const tBC = h / dotBC;
+      next.D = this._add(prev.A, this._scale(uAD, tAD));
+      next.C = this._add(prev.B, this._scale(uBC, tBC));
+      const topLen = this._dist(next.D, next.C);
+      if (topLen < 44 || Math.abs(topLen - lenAB) < 22) return false;
+
+      if (this._allInBounds(next) && this._isValidSimpleQuad(next)) {
+        if (this.state === "TRAPEZOID") this._trapTopLen = topLen;
+        if (this.state === "ISO_TRAPEZOID") {
+          this._isoHeight = h;
+          this._isoInset = this._dot(this._sub(next.D, prev.A), u);
+        }
+        this.vertices = next;
+        return true;
+      }
+      return false;
+    }
+
+    // Exact Similarity Scaling (Homothety) anchored at opposite corner:
+    // Preserves ALL 4 interior angles to 0.000° AND all shape constraints (FREE_QUAD, RHOMBUS, SQUARE, KITE, TRAPEZOID A/B)!
+    const oppMap = { A: "C", B: "D", C: "A", D: "B" };
+    const pivot = prev[oppMap[key]];
+    const oldVec = this._sub(prev[key], pivot);
+    const oldDist = this._len(oldVec);
+    if (oldDist < 1) return false;
+    const axisDir = { x: oldVec.x / oldDist, y: oldVec.y / oldDist };
+    const newProj = this._dot(this._sub(target, pivot), axisDir);
+    const scale = Math.max(0.42, Math.min(2.2, newProj / oldDist));
+
+    for (const k of ["A", "B", "C", "D"]) {
+      next[k] = this._add(pivot, this._scale(this._sub(prev[k], pivot), scale));
+    }
+
+    // Enforce minimum side length readability
+    if (this._dist(next.A, next.B) < 55 || this._dist(next.A, next.D) < 55) return false;
+    if (this._allInBounds(next) && this._isValidSimpleQuad(next)) {
+      if (this.state === "TRAPEZOID") this._trapTopLen = this._dist(next.D, next.C);
+      if (this.state === "ISO_TRAPEZOID") {
+        const vAB = this._sub(next.B, next.A);
+        const u = this._scale(vAB, 1 / (this._len(vAB) || 1));
+        const n = { x: u.y, y: -u.x };
+        this._isoHeight = this._dot(this._sub(next.D, next.A), n);
+        this._isoInset = this._dot(this._sub(next.D, next.A), u);
+      }
+      this.vertices = next;
+      return true;
+    }
+    return false;
   }
 };

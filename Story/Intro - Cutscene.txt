@@ -1,0 +1,47 @@
+(Estimated runtime: ~50–60 seconds — transitions directly into the Student Info / Registration Screen)
+
+[SCENE 1: Golden, sunlit panorama of Quadra City floating above the clouds]
+
+SFX: Soft wind, gentle ticking of distant brass gears, warm orchestral swell.
+
+NARRATOR (warm, cinematic):
+
+"High above the endless sea of clouds once floated a paradise of brass, stone, and sky—a marvel previously known as Quadra City. For centuries, it stood untouchable, held aloft not by magic, but by pure geometric precision."
+
+[SCENE 2: Sky turns dark slate. A violet shockwave rips across the clouds. Bridges shudder]
+
+SFX: Sudden deep rumble. Music cuts. Sharp crackle of violet static.
+
+NARRATOR (tense, shifting tone):
+
+"Everything went down the day a mysterious sky-quake tore through the horizon—an event the citizens named The Skew."
+
+"At first, everyone believed it was just a natural disaster. No towers crumbled. Not a single citizen was injured. Everyone breathed a sigh of relief... but little did they know, the damage was far greater than they had imagined."
+
+[SCENE 3: Camera dives into the center of the city, revealing a massive crystalline tree going dark as 7 glowing Sigils shatter and scatter]
+
+SFX: Deep metallic groan. Crystal chimes fading out one by one.
+
+NARRATOR (ominous, slower):
+
+"Right at the heart of the city lies a towering crystalline tree holding the entire mechanism of Quadra together—known as the Master Seal."
+
+"The Skew did not strike at random. The Master Seal was the target. With its laws shattered, right angles slumped, bridges began to warp, and Quadra City started to sink into the clouds."
+
+[SCENE 4: Brief 1-second silhouette of a masked figure in the storm clouds, fading into a glowing blueprint showing Master Vero, Lyra, Bram, and Vex]
+
+SFX: Brief radio static, then a crisp, hopeful mechanical boot-up chime.
+
+NARRATOR (urgent, inspiring):
+
+"Now, with the senior engineers trapped, the fate of the sky-city rests on a new Apprentice Architect. Alongside Master Vero, Lyra, Bram, and Vex, your mission is clear: repair the failing districts, restore the Master Seal, and uncover the hidden truth behind who—or what—truly triggered The Skew."
+
+[SCENE 5: Screen fades into a glowing cyan Guild Terminal wireframe]
+
+SFX: Crisp holographic lock-in sound.
+
+MASTER VERO (firm, direct—speaking straight to the student):
+
+"Time is running out, Apprentice. Step up to the terminal and register your credentials. Quadra is counting on you."
+
+[TRANSITION → Student Info Screen appears: Name, Section, etc.]

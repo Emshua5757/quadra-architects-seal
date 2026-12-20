@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 68" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="gBtnGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5C4"/>
+      <stop offset="25%" stop-color="#F6C85F"/>
+      <stop offset="52%" stop-color="#C69442"/>
+      <stop offset="80%" stop-color="#7E5923"/>
+      <stop offset="100%" stop-color="#FFE79B"/>
+    </linearGradient>
+    <linearGradient id="gBtnCore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#352815"/>
+      <stop offset="52%" stop-color="#1E170D"/>
+      <stop offset="100%" stop-color="#110D08"/>
+    </linearGradient>
+    <radialGradient id="gRivet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF7D6"/>
+      <stop offset="55%" stop-color="#C49547"/>
+      <stop offset="100%" stop-color="#3E2810"/>
+    </radialGradient>
+  </defs>
+  <polygon points="3,34 19,20 24,34 19,48" fill="url(#gBtnGold)" stroke="#3B2510" stroke-width="1.3"/>
+  <polygon points="277,34 261,20 256,34 261,48" fill="url(#gBtnGold)" stroke="#3B2510" stroke-width="1.3"/>
+  <polygon points="30,6 250,6 268,34 250,62 30,62 12,34" fill="url(#gBtnCore)" stroke="url(#gBtnGold)" stroke-width="3.6"/>
+  <polygon points="33,11 247,11 262,34 247,57 33,57 18,34" fill="none" stroke="#4F3618" stroke-width="1.8"/>
+  <polygon points="36,14 244,14 257,34 244,54 36,54 23,34" fill="none" stroke="#FAD477" stroke-opacity="0.55" stroke-width="1.15"/>
+  <polygon points="23,34 30,27 37,34 30,41" fill="#2A1E10" stroke="#FFE79A" stroke-width="1.4"/>
+  <polygon points="27,34 30,31 33,34 30,37" fill="#F6C95E"/>
+  <polygon points="243,34 250,27 257,34 250,41" fill="#2A1E10" stroke="#FFE79A" stroke-width="1.4"/>
+  <polygon points="247,34 250,31 253,34 250,37" fill="#F6C95E"/>
+  <circle cx="40" cy="16" r="2.4" fill="url(#gRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="240" cy="16" r="2.4" fill="url(#gRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="40" cy="52" r="2.4" fill="url(#gRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="240" cy="52" r="2.4" fill="url(#gRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+</svg>

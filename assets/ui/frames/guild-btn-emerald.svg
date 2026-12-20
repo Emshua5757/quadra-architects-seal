@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 68" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="eBtnTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D1FAE5"/>
+      <stop offset="28%" stop-color="#34D399"/>
+      <stop offset="56%" stop-color="#E5BC6E"/>
+      <stop offset="82%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#FFF0B0"/>
+    </linearGradient>
+    <linearGradient id="eBtnCore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#13382E"/>
+      <stop offset="52%" stop-color="#0B221D"/>
+      <stop offset="100%" stop-color="#071512"/>
+    </linearGradient>
+    <radialGradient id="eRivet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF6CE"/>
+      <stop offset="55%" stop-color="#B98A42"/>
+      <stop offset="100%" stop-color="#3C270F"/>
+    </radialGradient>
+  </defs>
+  <polygon points="3,34 19,20 24,34 19,48" fill="url(#eBtnTrim)" stroke="#123A2E" stroke-width="1.3"/>
+  <polygon points="277,34 261,20 256,34 261,48" fill="url(#eBtnTrim)" stroke="#123A2E" stroke-width="1.3"/>
+  <polygon points="30,6 250,6 268,34 250,62 30,62 12,34" fill="url(#eBtnCore)" stroke="url(#eBtnTrim)" stroke-width="3.6"/>
+  <polygon points="33,11 247,11 262,34 247,57 33,57 18,34" fill="none" stroke="#194B3C" stroke-width="1.8"/>
+  <polygon points="36,14 244,14 257,34 244,54 36,54 23,34" fill="none" stroke="#6EE7B7" stroke-opacity="0.7" stroke-width="1.2"/>
+  <polygon points="23,34 30,27 37,34 30,41" fill="#0B2A22" stroke="#6EE7B7" stroke-width="1.4"/>
+  <polygon points="27,34 30,31 33,34 30,37" fill="#34D399"/>
+  <polygon points="243,34 250,27 257,34 250,41" fill="#0B2A22" stroke="#6EE7B7" stroke-width="1.4"/>
+  <polygon points="247,34 250,31 253,34 250,37" fill="#34D399"/>
+  <circle cx="40" cy="16" r="2.4" fill="url(#eRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="240" cy="16" r="2.4" fill="url(#eRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="40" cy="52" r="2.4" fill="url(#eRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="240" cy="52" r="2.4" fill="url(#eRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+</svg>

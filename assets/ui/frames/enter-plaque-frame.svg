@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 76">
+  <defs>
+    <linearGradient id="entGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF6CA"/>
+      <stop offset="24%" stop-color="#F4C75C"/>
+      <stop offset="52%" stop-color="#C69646"/>
+      <stop offset="78%" stop-color="#7A5623"/>
+      <stop offset="100%" stop-color="#FFE69E"/>
+    </linearGradient>
+    <linearGradient id="entBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2BC"/>
+      <stop offset="48%" stop-color="#BE8F45"/>
+      <stop offset="100%" stop-color="#583B17"/>
+    </linearGradient>
+    <linearGradient id="entSlate" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#213242"/>
+      <stop offset="52%" stop-color="#121C27"/>
+      <stop offset="100%" stop-color="#0A1018"/>
+    </linearGradient>
+    <radialGradient id="entRivet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF7D6"/>
+      <stop offset="55%" stop-color="#BF9045"/>
+      <stop offset="100%" stop-color="#3B260F"/>
+    </radialGradient>
+    <filter id="entShadow" x="-8%" y="-18%" width="116%" height="145%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.78"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#entShadow)">
+    <!-- Ornate outer steampunk finials -->
+    <polygon points="4,38 24,23 30,38 24,53" fill="url(#entBevel)" stroke="#3B2510" stroke-width="1.5"/>
+    <polygon points="356,38 336,23 330,38 336,53" fill="url(#entBevel)" stroke="#3B2510" stroke-width="1.5"/>
+
+    <!-- Winged hexagonal brass plaque -->
+    <polygon points="38,9 322,9 344,38 322,67 38,67 16,38"
+             fill="url(#entSlate)" stroke="url(#entGold)" stroke-width="3.8"/>
+
+    <!-- Recessed bronze border -->
+    <polygon points="41,14 319,14 338,38 319,62 41,62 22,38"
+             fill="none" stroke="#452E16" stroke-width="2"/>
+
+    <!-- Inner cyan blueprint filigree -->
+    <polygon points="44,17 316,17 333,38 316,59 44,59 27,38"
+             fill="none" stroke="#5CD2F8" stroke-opacity="0.68" stroke-width="1.2"/>
+
+    <!-- Top & bottom central keystone crest -->
+    <polygon points="138,4 222,4 214,12 146,12" fill="url(#entBevel)" stroke="#3B2510" stroke-width="1"/>
+    <polygon points="146,64 214,64 222,72 138,72" fill="url(#entBevel)" stroke="#3B2510" stroke-width="1"/>
+    <polygon points="180,2 186,8 180,14 174,8" fill="#FFE69A" stroke="#4E3416" stroke-width="1"/>
+    <polygon points="180,62 186,68 180,74 174,68" fill="#FFE69A" stroke="#4E3416" stroke-width="1"/>
+
+    <!-- Side diamond jewels -->
+    <polygon points="29,38 37,30 45,38 37,46" fill="#172A3B" stroke="#FFE79A" stroke-width="1.5"/>
+    <polygon points="33.5,38 37,34.5 40.5,38 37,41.5" fill="#F6C95E"/>
+    <polygon points="315,38 323,30 331,38 323,46" fill="#172A3B" stroke="#FFE79A" stroke-width="1.5"/>
+    <polygon points="319.5,38 323,34.5 326.5,38 323,41.5" fill="#38BDF8"/>
+
+    <!-- Rivets -->
+    <circle cx="48" cy="19" r="2.5" fill="url(#entRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+    <circle cx="312" cy="19" r="2.5" fill="url(#entRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+    <circle cx="48" cy="57" r="2.5" fill="url(#entRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+    <circle cx="312" cy="57" r="2.5" fill="url(#entRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  </g>
+</svg>

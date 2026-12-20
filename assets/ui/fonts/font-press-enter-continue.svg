@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 48">
+  <defs>
+    <linearGradient id="contGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFCE6"/>
+      <stop offset="30%" stop-color="#FCE089"/>
+      <stop offset="58%" stop-color="#CF963D"/>
+      <stop offset="86%" stop-color="#8F5E1E"/>
+      <stop offset="100%" stop-color="#FFE79E"/>
+    </linearGradient>
+    <linearGradient id="contCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="contCap" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2BD"/>
+      <stop offset="50%" stop-color="#C89748"/>
+      <stop offset="100%" stop-color="#6B4A1E"/>
+    </linearGradient>
+    <filter id="contShadow" x="-8%" y="-20%" width="116%" height="145%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.3" flood-color="#070401" flood-opacity="0.95"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#38BDF8" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#contShadow)">
+    <!-- Ornate chamfered brass ENTER keycap crest -->
+    <polygon points="22,9 124,9 132,17 132,31 124,39 22,39 14,31 14,17"
+             fill="#1C1710" stroke="url(#contCap)" stroke-width="2.2"/>
+    <polygon points="24,12.5 122,12.5 128,18.5 128,29.5 122,35.5 24,35.5 18,29.5 18,18.5"
+             fill="none" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="1"/>
+    <text x="73" y="30" text-anchor="middle"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="17" font-weight="800" letter-spacing="2.8"
+          fill="url(#contGold)" stroke="#2E1A07" stroke-width="1.05" paint-order="stroke">
+      ENTER
+    </text>
+
+    <!-- "CONTINUE" chiseled gold-cyan serif -->
+    <text x="144" y="30.5"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="17.5" font-weight="800" letter-spacing="2.6"
+          fill="url(#contGold)" stroke="#35200A" stroke-width="1.05" paint-order="stroke">
+      CONTINUE
+    </text>
+
+    <!-- Glowing return glyph -->
+    <path d="M300,14 L300,26 L286,26 L286,20.5 L276,28 L286,35.5 L286,30 L304,30 L304,14 Z"
+          fill="url(#contCyan)" stroke="#0F2D42" stroke-width="1.1" stroke-linejoin="round"/>
+  </g>
+</svg>

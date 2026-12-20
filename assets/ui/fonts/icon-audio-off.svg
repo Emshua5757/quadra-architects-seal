@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="icoMuted" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="55%" stop-color="#7B8794"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <filter id="icoMuteGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#000" flood-opacity="0.85"/>
+    </filter>
+  </defs>
+  <g filter="url(#icoMuteGlow)">
+    <path d="M9,19 L17,19 L27,10 L27,38 L17,29 L9,29 Z"
+          fill="url(#icoMuted)" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Crimson engraved X -->
+    <path d="M32,18 L41,30 M41,18 L32,30" stroke="#F87171" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+</svg>

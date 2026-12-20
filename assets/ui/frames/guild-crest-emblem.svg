@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88">
+  <defs>
+    <linearGradient id="crBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5C4"/>
+      <stop offset="30%" stop-color="#E7BD6B"/>
+      <stop offset="68%" stop-color="#9A6D2D"/>
+      <stop offset="100%" stop-color="#F6D17B"/>
+    </linearGradient>
+    <linearGradient id="crCore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1D3347"/>
+      <stop offset="100%" stop-color="#0B141E"/>
+    </linearGradient>
+    <filter id="crGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.72"/>
+    </filter>
+  </defs>
+  <g filter="url(#crGlow)">
+    <polygon points="44,4 78,24 78,64 44,84 10,64 10,24" fill="url(#crCore)" stroke="url(#crBrass)" stroke-width="4"/>
+    <polygon points="44,12 71,28 71,60 44,76 17,60 17,28" fill="none" stroke="#5CD2F8" stroke-opacity="0.65" stroke-width="1.4"/>
+    <!-- Inner Quadra Master Seal Diamond & Crosshair -->
+    <polygon points="44,21 63,44 44,67 25,44" fill="rgba(56,189,248,0.14)" stroke="url(#crBrass)" stroke-width="2.4"/>
+    <polygon points="44,31 54,44 44,57 34,44" fill="rgba(246,201,94,0.22)" stroke="#7DD3FC" stroke-width="1.5"/>
+    <line x1="44" y1="15" x2="44" y2="73" stroke="#F6C95E" stroke-opacity="0.55" stroke-width="1.2"/>
+    <line x1="20" y1="44" x2="68" y2="44" stroke="#F6C95E" stroke-opacity="0.55" stroke-width="1.2"/>
+    <circle cx="44" cy="44" r="4" fill="#FFF4C2" stroke="#38BDF8" stroke-width="1.4"/>
+  </g>
+</svg>

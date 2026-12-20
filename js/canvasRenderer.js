@@ -23,14 +23,27 @@ window.Quadra.CADRenderer = class CADRenderer {
   }
 
   resize() {
-    if (!this.canvas) return;
+    if (!this.canvas) return false;
     const rect = this.canvas.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    this.width = rect.width;
-    this.height = rect.height;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(this.width * this.dpr);
-    this.canvas.height = Math.round(this.height * this.dpr);
+    if (rect.width < 10 || rect.height < 10) return false;
+    const nextW = Math.round(rect.width);
+    const nextH = Math.round(rect.height);
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetCw = Math.round(nextW * nextDpr);
+    const targetCh = Math.round(nextH * nextDpr);
+    if (this.canvas.width === targetCw && this.canvas.height === targetCh && this.width === nextW && this.height === nextH) {
+      return false;
+    }
+    this.width = nextW;
+    this.height = nextH;
+    this.dpr = nextDpr;
+    this.canvas.width = targetCw;
+    this.canvas.height = targetCh;
+    return true;
+  }
+
+  _ensureCanvasSynced() {
+    return this.resize();
   }
 
   worldToScreen(pt) {
@@ -82,8 +95,14 @@ window.Quadra.CADRenderer = class CADRenderer {
       draggingVertex,
       calibrationMode,
       calibrationConfig,
-      snapGrid
+      snapGrid,
+      activeLens,
+      partLockMode
     } = opts;
+
+    if (this._ensureCanvasSynced() && solver) {
+      solver.setBounds(this.width, this.height);
+    }
 
     this.time += 0.016;
     const ctx = this.ctx;
@@ -108,7 +127,7 @@ window.Quadra.CADRenderer = class CADRenderer {
 
     // 1. Subtle construction guides during active drag
     if (!calibrationMode && draggingVertex) {
-      this._drawDragGuides(ctx, state, pts, draggingVertex);
+      this._drawDragGuides(ctx, state, pts, draggingVertex, partLockMode);
     }
 
     // 2. Filled polygon interior with subtle CAD blueprint tint
@@ -136,14 +155,19 @@ window.Quadra.CADRenderer = class CADRenderer {
     // 3. Angle arcs & right-angle corner boxes
     this._drawCornerAngleMarkers(ctx, state, pts, metrics);
 
-    // 4. Diagonals & Center E
-    if (showDiagonals || state === "KITE") {
+    // 4. Diagonals & Center E (auto-shown if student activates DIAGONALS lens!)
+    if (showDiagonals || state === "KITE" || activeLens === "diagonals") {
       this._drawDiagonals(ctx, state, pts, E, metrics, calibrationMode, calibrationConfig);
     }
 
     // 5. Midsegment MN for Isosceles Trapezoid (and subtle dashed for Trapezoid)
     if (state === "ISO_TRAPEZOID" || state === "TRAPEZOID") {
       this._drawMidsegment(ctx, state, M, N, metrics, calibrationMode, calibrationConfig);
+    }
+
+    // 5.5 Interactive Inspector Lens Live Visual Highlighting
+    if (activeLens && !calibrationMode) {
+      this._drawLensSpotlight(ctx, activeLens, state, pts, E, M, N, metrics);
     }
 
     // 6. Primary Perimeter Edges
@@ -171,6 +195,11 @@ window.Quadra.CADRenderer = class CADRenderer {
     // 7. Procedural Geometric Notation (Parallel chevrons + Congruence tick marks)
     this._drawEdgeNotations(ctx, state, pts, inv);
 
+    // 7.5 Interactive Part-Lock Visual Clamps (Padlock Badges on Locked Sides or Angles)
+    if (!calibrationMode && (partLockMode === "sides" || partLockMode === "angles")) {
+      this._drawPartLockIndicators(ctx, partLockMode, pts, state);
+    }
+
     // 8. Edge & Angle Callout Labels (Live or Calibration Blueprint)
     this._drawLabels(ctx, state, pts, E, M, N, metrics, showDiagonals, calibrationMode, calibrationConfig);
 
@@ -191,14 +220,151 @@ window.Quadra.CADRenderer = class CADRenderer {
       this.flashTimer = Math.max(0, this.flashTimer - 0.045);
     }
 
-    // 11. Subtle CAD HUD watermark inside viewport
-    this._drawViewportHUD(ctx, solver.state, calibrationMode, calibrationConfig);
+    // 11. Subtle CAD HUD watermark & Part-Lock status pill inside viewport
+    this._drawViewportHUD(ctx, solver.state, calibrationMode, calibrationConfig, partLockMode);
+
+    ctx.restore();
+  }
+
+  /**
+   * Highlights the exact geometric element selected in the Live Inspector buttons
+   * ("sides" | "angles" | "diagonals" | "midsegment") directly on the interactive lab canvas!
+   */
+  _drawLensSpotlight(ctx, lens, state, pts, E, M, N, metrics) {
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 4.2);
+    ctx.save();
+
+    if (lens === "sides") {
+      // Luminous golden-cyan breathing halo around all 4 perimeter sides
+      ctx.strokeStyle = `rgba(246, 201, 94, ${(0.58 + pulse * 0.34).toFixed(3)})`;
+      ctx.lineWidth = 8.5;
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "#F59E0B";
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.moveTo(pts.A.x, pts.A.y);
+      ctx.lineTo(pts.B.x, pts.B.y);
+      ctx.lineTo(pts.C.x, pts.C.y);
+      ctx.lineTo(pts.D.x, pts.D.y);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Glowing midpoint nodes along all 4 sides
+      const pairs = [
+        [pts.A, pts.B],
+        [pts.B, pts.C],
+        [pts.C, pts.D],
+        [pts.D, pts.A]
+      ];
+      for (const [p1, p2] of pairs) {
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        ctx.fillStyle = "#FEF3C7";
+        ctx.beginPath();
+        ctx.arc(mx, my, 4.2 + pulse * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (lens === "angles") {
+      // Bright expanded glowing wedges + pulsing vertex halo rings at all 4 interior angles
+      const order = [
+        { k: "A", v: pts.A, p1: pts.D, p2: pts.B, col: "#38BDF8" },
+        { k: "B", v: pts.B, p1: pts.A, p2: pts.C, col: "#F59E0B" },
+        { k: "C", v: pts.C, p1: pts.B, p2: pts.D, col: "#A78BFA" },
+        { k: "D", v: pts.D, p1: pts.C, p2: pts.A, col: "#34D399" }
+      ];
+      for (const item of order) {
+        const a1 = Math.atan2(item.p1.y - item.v.y, item.p1.x - item.v.x);
+        const a2 = Math.atan2(item.p2.y - item.v.y, item.p2.x - item.v.x);
+        let diff = a2 - a1;
+        while (diff <= -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        const ccw = diff < 0;
+        const rad = 36 + pulse * 6;
+
+        ctx.fillStyle = this._hexWithAlpha(item.col, 0.28 + pulse * 0.14);
+        ctx.strokeStyle = item.col;
+        ctx.lineWidth = 2.8;
+        ctx.shadowColor = item.col;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.moveTo(item.v.x, item.v.y);
+        ctx.arc(item.v.x, item.v.y, rad, a1, a2, ccw);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Outer pulsing focus ring around each corner
+        ctx.strokeStyle = this._hexWithAlpha(item.col, 0.45 + pulse * 0.35);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(item.v.x, item.v.y, 17 + pulse * 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (lens === "diagonals") {
+      // Bright glowing AC & BD diagonal beams + pulsing center E target rings
+      ctx.lineCap = "round";
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(0.65 + pulse * 0.3).toFixed(3)})`;
+      ctx.lineWidth = 5.5;
+      ctx.shadowColor = "#38BDF8";
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.moveTo(pts.A.x, pts.A.y);
+      ctx.lineTo(pts.C.x, pts.C.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(246, 201, 94, ${(0.65 + pulse * 0.3).toFixed(3)})`;
+      ctx.shadowColor = "#F59E0B";
+      ctx.beginPath();
+      ctx.moveTo(pts.B.x, pts.B.y);
+      ctx.lineTo(pts.D.x, pts.D.y);
+      ctx.stroke();
+
+      // Concentric pulsing target rings at Center E
+      ctx.strokeStyle = `rgba(255, 236, 170, ${(0.55 + pulse * 0.4).toFixed(3)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(E.x, E.y, 14 + pulse * 7, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (lens === "midsegment") {
+      // Highlight parallel bases AB & DC in luminous cyan, and midsegment MN in bright emerald-gold
+      ctx.lineCap = "round";
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(0.55 + pulse * 0.3).toFixed(3)})`;
+      ctx.lineWidth = 6.5;
+      ctx.shadowColor = "#38BDF8";
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(pts.A.x, pts.A.y);
+      ctx.lineTo(pts.B.x, pts.B.y);
+      ctx.moveTo(pts.D.x, pts.D.y);
+      ctx.lineTo(pts.C.x, pts.C.y);
+      ctx.stroke();
+
+      // Radiant midsegment MN beam
+      ctx.strokeStyle = `rgba(52, 211, 153, ${(0.75 + pulse * 0.25).toFixed(3)})`;
+      ctx.lineWidth = 7.5;
+      ctx.shadowColor = "#10B981";
+      ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.moveTo(M.x, M.y);
+      ctx.lineTo(N.x, N.y);
+      ctx.stroke();
+
+      for (const pt of [M, N]) {
+        ctx.strokeStyle = "#FDE68A";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 10 + pulse * 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
 
     ctx.restore();
   }
 
   _drawBlueprintGrid(ctx, w, h, unitPx, snapGrid) {
-    ctx.fillStyle = this.theme.bg;
+    // Transparent clear + deep CAD drafting scrim so the district backdrop glows subtly behind Ren's CAD Gauntlet grid
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(10, 15, 24, 0.76)";
     ctx.fillRect(0, 0, w, h);
 
     const cx = w / 2;
@@ -207,7 +373,7 @@ window.Quadra.CADRenderer = class CADRenderer {
     const major = unitPx * 5; // 100px
 
     // Minor grid
-    ctx.strokeStyle = this.theme.gridMinor;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.065)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = cx % minor; x < w; x += minor) {
@@ -221,7 +387,7 @@ window.Quadra.CADRenderer = class CADRenderer {
     ctx.stroke();
 
     // Major grid
-    ctx.strokeStyle = this.theme.gridMajor;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.125)";
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     for (let x = cx % major; x < w; x += major) {
@@ -257,11 +423,84 @@ window.Quadra.CADRenderer = class CADRenderer {
     ctx.setLineDash([]);
   }
 
-  _drawDragGuides(ctx, state, pts, draggingVertex) {
+  _drawDragGuides(ctx, state, pts, draggingVertex, partLockMode = "none") {
     ctx.save();
     ctx.setLineDash([5, 5]);
     ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
     ctx.lineWidth = 1.3;
+
+    // Part-Lock specific trajectory guides so students see the exact locked path while dragging
+    if (partLockMode === "sides") {
+      ctx.strokeStyle = "rgba(246, 201, 94, 0.55)";
+      const ring = ["A", "B", "C", "D"];
+      if (state === "FREE_QUAD") {
+        const idx = ring.indexOf(draggingVertex);
+        const pivot = pts[ring[(idx + 3) % 4]];
+        const rad = Math.hypot(pts[draggingVertex].x - pivot.x, pts[draggingVertex].y - pivot.y);
+        ctx.beginPath();
+        ctx.arc(pivot.x, pivot.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (state === "PARALLELOGRAM" || state === "RHOMBUS") {
+        const pivotMap = { D: pts.A, C: pts.B, B: pts.A, A: pts.B };
+        const pivot = pivotMap[draggingVertex];
+        const rad = Math.hypot(pts[draggingVertex].x - pivot.x, pts[draggingVertex].y - pivot.y);
+        ctx.beginPath();
+        ctx.arc(pivot.x, pivot.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (state === "KITE") {
+        if (draggingVertex === "B" || draggingVertex === "D") {
+          const rad = Math.hypot(pts[draggingVertex].x - pts.A.x, pts[draggingVertex].y - pts.A.y);
+          ctx.beginPath();
+          ctx.arc(pts.A.x, pts.A.y, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pts.A.x, pts.A.y);
+          ctx.lineTo(pts.C.x, pts.C.y);
+          ctx.stroke();
+        }
+      } else {
+        // Rigid truss rotation orbit around centroid
+        const cx = (pts.A.x + pts.B.x + pts.C.x + pts.D.x) / 4;
+        const cy = (pts.A.y + pts.B.y + pts.C.y + pts.D.y) / 4;
+        const rad = Math.hypot(pts[draggingVertex].x - cx, pts[draggingVertex].y - cy);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (partLockMode === "angles") {
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      if ((state === "PARALLELOGRAM" || state === "RECTANGLE") && (draggingVertex === "B" || draggingVertex === "D")) {
+        const dir = this._unit(pts[draggingVertex].x - pts.A.x, pts[draggingVertex].y - pts.A.y);
+        ctx.beginPath();
+        ctx.moveTo(pts.A.x, pts.A.y);
+        ctx.lineTo(pts.A.x + dir.x * 360, pts.A.y + dir.y * 360);
+        ctx.stroke();
+      } else if ((state === "TRAPEZOID" || state === "ISO_TRAPEZOID") && (draggingVertex === "D" || draggingVertex === "C")) {
+        const uAD = this._unit(pts.D.x - pts.A.x, pts.D.y - pts.A.y);
+        const uBC = this._unit(pts.C.x - pts.B.x, pts.C.y - pts.B.y);
+        ctx.beginPath();
+        ctx.moveTo(pts.A.x, pts.A.y);
+        ctx.lineTo(pts.A.x + uAD.x * 300, pts.A.y + uAD.y * 300);
+        ctx.moveTo(pts.B.x, pts.B.y);
+        ctx.lineTo(pts.B.x + uBC.x * 300, pts.B.y + uBC.y * 300);
+        ctx.stroke();
+      } else {
+        const oppMap = { A: pts.C, B: pts.D, C: pts.A, D: pts.B };
+        const pivot = oppMap[draggingVertex];
+        const dir = this._unit(pts[draggingVertex].x - pivot.x, pts[draggingVertex].y - pivot.y);
+        ctx.beginPath();
+        ctx.moveTo(pivot.x, pivot.y);
+        ctx.lineTo(pivot.x + dir.x * 380, pivot.y + dir.y * 380);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
 
     if (state === "RHOMBUS" && (draggingVertex === "D" || draggingVertex === "C")) {
       const L = Math.hypot(pts.B.x - pts.A.x, pts.B.y - pts.A.y);
@@ -771,17 +1010,144 @@ window.Quadra.CADRenderer = class CADRenderer {
     ctx.restore();
   }
 
-  _drawViewportHUD(ctx, stateId, calibrationMode, calibrationConfig) {
+  _drawPartLockIndicators(ctx, partLockMode, pts, state) {
+    const centroid = {
+      x: (pts.A.x + pts.B.x + pts.C.x + pts.D.x) / 4,
+      y: (pts.A.y + pts.B.y + pts.C.y + pts.D.y) / 4
+    };
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 4.0);
+
+    ctx.save();
+    if (partLockMode === "sides") {
+      // Soft golden lock-rail glow along the 4 frozen sides
+      ctx.strokeStyle = `rgba(246, 201, 94, ${(0.32 + pulse * 0.2).toFixed(3)})`;
+      ctx.lineWidth = 6;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts.A.x, pts.A.y);
+      ctx.lineTo(pts.B.x, pts.B.y);
+      ctx.lineTo(pts.C.x, pts.C.y);
+      ctx.lineTo(pts.D.x, pts.D.y);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Draw crisp mini brass padlock badge tucked just inside each edge midpoint (away from outer length pills)
+      const pairs = [
+        [pts.A, pts.B],
+        [pts.B, pts.C],
+        [pts.C, pts.D],
+        [pts.D, pts.A]
+      ];
+      for (const [p1, p2] of pairs) {
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        const inward = this._unit(centroid.x - mx, centroid.y - my);
+        this._drawMiniPadlock(ctx, mx + inward.x * 16, my + inward.y * 16, "#F6C95E");
+      }
+    } else if (partLockMode === "angles") {
+      // Draw crisp cyan lock halo rings + mini padlock pins near all 4 frozen corners
+      const corners = [pts.A, pts.B, pts.C, pts.D];
+      for (const p of corners) {
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(0.45 + pulse * 0.3).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const inward = this._unit(centroid.x - p.x, centroid.y - p.y);
+        this._drawMiniPadlock(ctx, p.x + inward.x * 22, p.y + inward.y * 22, "#38BDF8");
+      }
+    }
+    ctx.restore();
+  }
+
+  _drawMiniPadlock(ctx, x, y, color) {
+    ctx.save();
+    // Circular dark badge
+    ctx.fillStyle = "rgba(12, 18, 28, 0.92)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(x, y, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Padlock shackle (top arch)
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.arc(x, y - 1.5, 2.6, Math.PI, 0, false);
+    ctx.stroke();
+
+    // Padlock body
+    ctx.fillStyle = color;
+    this._roundRect(ctx, x - 3.6, y - 1.2, 7.2, 5.4, 1.2);
+    ctx.fill();
+
+    // Keyhole dot
+    ctx.fillStyle = "#0B111C";
+    ctx.beginPath();
+    ctx.arc(x, y + 1.5, 1.0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawViewportHUD(ctx, stateId, calibrationMode, calibrationConfig, partLockMode = "none") {
     const info = this.config.states[stateId];
     if (!info) return;
     ctx.save();
-    ctx.font = "600 11px 'JetBrains Mono', Consolas, monospace";
+    ctx.font = "600 10.5px 'JetBrains Mono', Consolas, monospace";
     ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(148, 163, 184, 0.75)";
+    ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
     const tag = calibrationMode && calibrationConfig
       ? `LOCKED // ${calibrationConfig.schematicNote}`
       : `${info.code} // ${info.name.toUpperCase()}  [${info.depedCode}]`;
-    ctx.fillText(tag, 16, 22);
+    ctx.fillText(tag, 16, 52);
+
+    // Clear Part-Lock status badge right below the CAD code line
+    if (!calibrationMode && (partLockMode === "sides" || partLockMode === "angles")) {
+      const isSides = partLockMode === "sides";
+      const isRigidTruss =
+        isSides &&
+        (stateId === "RECTANGLE" || stateId === "SQUARE" || stateId === "TRAPEZOID" || stateId === "ISO_TRAPEZOID");
+      const lockText = isSides
+        ? isRigidTruss
+          ? "SIDES LOCKED // RIGID FRAME (DRAG TO ROTATE)"
+          : "SIDES LOCKED // DRAG TO ADJUST ANGLES ONLY"
+        : stateId === "PARALLELOGRAM" || stateId === "RECTANGLE"
+          ? "ANGLES LOCKED // DRAG TO STRETCH SIDES ONLY"
+          : "ANGLES LOCKED // DRAG TO SCALE SIDES ONLY";
+      const col = isSides ? "#F6C95E" : "#38BDF8";
+
+      ctx.font = "700 10.5px 'JetBrains Mono', Consolas, monospace";
+      const tw = ctx.measureText(lockText).width;
+      const bw = tw + 24;
+      const bh = 22;
+      // In wide Prologue mode, place pill centered in the clean top strip; in docked Acts, place cleanly at top-left below HUD line
+      const centerTop = stateId === "FREE_QUAD" && this.width >= 900;
+      const bx = centerTop ? Math.round((this.width - bw) / 2) : 14;
+      const by = centerTop ? 15 : 60;
+
+      ctx.fillStyle = "rgba(12, 18, 28, 0.90)";
+      this._roundRect(ctx, bx, by, bw, bh, 5);
+      ctx.fill();
+      ctx.strokeStyle = this._hexWithAlpha(col, 0.8);
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // Tiny padlock dot on left of pill
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(bx + 10, by + bh / 2, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = col;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(lockText, bx + 18, by + bh / 2 + 0.5);
+    }
     ctx.restore();
   }
 
@@ -940,6 +1306,7 @@ window.Quadra.CADRenderer = class CADRenderer {
    * Victory Screen: Rotating Master Seal of Quadra + Gold/Cyan Particles
    */
   renderVictorySeal(t) {
+    this._ensureCanvasSynced();
     const ctx = this.ctx;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
@@ -947,7 +1314,37 @@ window.Quadra.CADRenderer = class CADRenderer {
 
     const cx = this.width / 2;
     const cy = this.height / 2;
-    const R = Math.min(this.width, this.height) * 0.36;
+    const R = Math.min(this.width, this.height) * 0.38;
+
+    // Radiant golden-cyan core aura behind the Seal
+    const aura = ctx.createRadialGradient(cx, cy, R * 0.08, cx, cy, R * 1.25);
+    aura.addColorStop(0, "rgba(255, 240, 178, 0.38)");
+    aura.addColorStop(0.45, "rgba(56, 189, 248, 0.22)");
+    aura.addColorStop(1, "rgba(10, 15, 26, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 7 orbiting forged quadrilateral sigil nodes around the outer astrolabe ring
+    for (let i = 0; i < 7; i++) {
+      const ang = t * 0.32 + (Math.PI * 2 * i) / 7;
+      const ox = cx + Math.cos(ang) * (R * 1.12);
+      const oy = cy + Math.sin(ang) * (R * 1.12);
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(ang + Math.PI / 4);
+      ctx.fillStyle = "rgba(16, 26, 40, 0.9)";
+      ctx.strokeStyle = i % 2 === 0 ? "#F6C95E" : "#38BDF8";
+      ctx.shadowColor = i % 2 === 0 ? "#F59E0B" : "#38BDF8";
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.rect(-7, -7, 14, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Periodic ambient bursts
     if (Math.random() < 0.14) {

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 266 46">
+  <defs>
+    <linearGradient id="g_fontcreateclasssvg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="28%" stop-color="#A7F3D0"/>
+      <stop offset="58%" stop-color="#34D399"/>
+      <stop offset="84%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+    <filter id="f_fontcreateclasssvg" x="-8%" y="-20%" width="116%" height="145%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.2" flood-color="#050402" flood-opacity="0.95"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#34D399" flood-opacity="0.34"/>
+    </filter>
+  </defs>
+  <g filter="url(#f_fontcreateclasssvg)">
+    
+    <text x="133" y="30" text-anchor="middle"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14.8" font-weight="800" letter-spacing="2.1"
+          fill="url(#g_fontcreateclasssvg)" stroke="#08291E" stroke-width="1.1" paint-order="stroke">CREATE &amp; ACTIVATE</text>
+    
+  </g>
+</svg>

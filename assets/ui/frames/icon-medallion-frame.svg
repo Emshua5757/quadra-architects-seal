@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84">
+  <defs>
+    <linearGradient id="medBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2BE"/>
+      <stop offset="28%" stop-color="#E3B96A"/>
+      <stop offset="56%" stop-color="#A67B3A"/>
+      <stop offset="82%" stop-color="#6D4B1F"/>
+      <stop offset="100%" stop-color="#F2CC7C"/>
+    </linearGradient>
+    <linearGradient id="medSlate" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#223242"/>
+      <stop offset="55%" stop-color="#131E29"/>
+      <stop offset="100%" stop-color="#0B1119"/>
+    </linearGradient>
+    <radialGradient id="medRivet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF5CC"/>
+      <stop offset="55%" stop-color="#B78A44"/>
+      <stop offset="100%" stop-color="#3E2810"/>
+    </radialGradient>
+    <filter id="medShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.72"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#medShadow)">
+    <!-- Cardinal brass flanges -->
+    <polygon points="42,2 49,10 35,10" fill="url(#medBrass)" stroke="#39240E" stroke-width="1.2"/>
+    <polygon points="42,82 49,74 35,74" fill="url(#medBrass)" stroke="#39240E" stroke-width="1.2"/>
+    <polygon points="2,42 10,35 10,49" fill="url(#medBrass)" stroke="#39240E" stroke-width="1.2"/>
+    <polygon points="82,42 74,35 74,49" fill="url(#medBrass)" stroke="#39240E" stroke-width="1.2"/>
+
+    <!-- Octagonal beveled brass casing -->
+    <polygon points="26,8 58,8 76,26 76,58 58,76 26,76 8,58 8,26"
+             fill="url(#medSlate)" stroke="url(#medBrass)" stroke-width="4.2"/>
+
+    <!-- Inner bronze recessed ring -->
+    <polygon points="28,13.5 56,13.5 70.5,28 70.5,56 56,70.5 28,70.5 13.5,56 13.5,28"
+             fill="none" stroke="#422C15" stroke-width="2"/>
+
+    <!-- Cyan precision inlay -->
+    <polygon points="30,16.5 54,16.5 67.5,30 67.5,54 54,67.5 30,67.5 16.5,54 16.5,30"
+             fill="none" stroke="#56C9F6" stroke-opacity="0.65" stroke-width="1.2"/>
+
+    <!-- 4 corner rivets -->
+    <circle cx="24" cy="24" r="2.7" fill="url(#medRivet)" stroke="#2E1C0B" stroke-width="0.9"/>
+    <circle cx="60" cy="24" r="2.7" fill="url(#medRivet)" stroke="#2E1C0B" stroke-width="0.9"/>
+    <circle cx="24" cy="60" r="2.7" fill="url(#medRivet)" stroke="#2E1C0B" stroke-width="0.9"/>
+    <circle cx="60" cy="60" r="2.7" fill="url(#medRivet)" stroke="#2E1C0B" stroke-width="0.9"/>
+  </g>
+</svg>

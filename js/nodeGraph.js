@@ -34,6 +34,7 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
     this.conduitValues = {}; // conduitId -> "ALWAYS" | "SOMETIMES" | "NEVER"
     this.mysteryIndex = 0;
     this.energized = false;
+    this.activeBranchLens = "all"; // all | parallelogram | trapezoid | kite
 
     this.pulses = [];
     this.width = 900;
@@ -44,6 +45,53 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
     this.dragState = null;
     this._boundPointerMove = this._onPointerMove.bind(this);
     this._boundPointerUp = this._onPointerUp.bind(this);
+    this._bindBranchLensButtons();
+  }
+
+  _bindBranchLensButtons() {
+    const bar = document.getElementById("finale-lens-bar");
+    if (!bar) return;
+    bar.querySelectorAll("[data-branch-lens]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.audio.playSnap();
+        this.setBranchLens(btn.dataset.branchLens || "all");
+      });
+    });
+  }
+
+  setBranchLens(lens) {
+    this.activeBranchLens = lens || "all";
+    const bar = document.getElementById("finale-lens-bar");
+    if (bar) {
+      bar.querySelectorAll("[data-branch-lens]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.branchLens === this.activeBranchLens);
+      });
+    }
+    this._applyBranchLensToNodes();
+  }
+
+  _getBranchNodeSet(lens) {
+    if (lens === "parallelogram") return new Set(["QUADRILATERAL", "PARALLELOGRAM", "RECTANGLE", "RHOMBUS", "SQUARE"]);
+    if (lens === "trapezoid") return new Set(["QUADRILATERAL", "TRAPEZOID", "ISO_TRAPEZOID"]);
+    if (lens === "kite") return new Set(["QUADRILATERAL", "KITE"]);
+    return null;
+  }
+
+  _applyBranchLensToNodes() {
+    const allowed = this._getBranchNodeSet(this.activeBranchLens);
+    if (!this.nodesLayer) return;
+    this.nodesLayer.querySelectorAll(".node-card").forEach((card) => {
+      const id = card.dataset.nodeId;
+      if (!allowed) {
+        card.classList.remove("branch-dimmed", "branch-highlighted");
+      } else if (allowed.has(id)) {
+        card.classList.remove("branch-dimmed");
+        card.classList.add("branch-highlighted");
+      } else {
+        card.classList.remove("branch-highlighted");
+        card.classList.add("branch-dimmed");
+      }
+    });
   }
 
   init() {
@@ -57,7 +105,27 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
 
     this.resize();
     this._renderAll();
+    this._syncFinaleTreeVisuals();
     this.onDialogue(this.config.finale.trial1Dialogue);
+  }
+
+  _syncFinaleTreeVisuals() {
+    const bgEl = document.getElementById("finale-tree-bg");
+    if (bgEl) {
+      bgEl.classList.toggle("is-energized", !!this.energized);
+      bgEl.classList.toggle("is-trial3", this.trial === 3);
+    }
+    const cueEl = document.getElementById("finale-step-cue");
+    if (cueEl) {
+      if (this.trial === 1) {
+        const placed = Object.keys(this.placements).length;
+        cueEl.innerHTML = `<strong>STEP 1 / 3 &middot; RESTORE THE TREE BRANCHES (${placed}/7)</strong> — Drag each glowing Sigil from the dock below onto its matching crystal socket on the Tree of Lineage.`;
+      } else if (this.trial === 2) {
+        cueEl.innerHTML = `<strong>STEP 2 / 3 &middot; TEST LINEAGE CONDUITS</strong> — Click each switch along the Tree branches to choose <em>ALWAYS</em>, <em>SOMETIMES</em>, or <em>NEVER</em>, then click <em>TEST CONDUITS</em>.`;
+      } else {
+        cueEl.innerHTML = `<strong>STEP 3 / 3 &middot; CLASSIFY MYSTERY BLUEPRINTS (${this.mysteryIndex + 1}/3)</strong> — Inspect the tick marks on the right and click the matching branch socket on the Tree!`;
+      }
+    }
   }
 
   resize() {
@@ -90,10 +158,12 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
 
   _renderAll() {
     this._buildNodeCards();
+    this._applyBranchLensToNodes();
     this._buildSigilDock();
     this._buildConduits();
     this._buildActionBar();
     this._updateTrialVisibility();
+    this._syncFinaleTreeVisuals();
   }
 
   _buildNodeCards() {
@@ -538,20 +608,31 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
     const ctx = this.wireCtx;
     if (!ctx) return;
 
+    // Auto-sync wireCanvas size if stage changed dimensions since last frame
+    if (this.stageEl) {
+      const r = this.stageEl.getBoundingClientRect();
+      if (r.width > 20 && r.height > 20 && (Math.round(r.width) !== Math.round(this.width) || Math.round(r.height) !== Math.round(this.height))) {
+        this.resize();
+      }
+    }
+
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    // Subtle dark blueprint grid background
-    ctx.fillStyle = this.config.theme.bg;
+    // Clear transparently over the Crystalline Tree of Lineage backdrop artwork
+    ctx.clearRect(0, 0, this.width, this.height);
+    ctx.fillStyle = this.energized ? "rgba(8, 15, 26, 0.48)" : "rgba(7, 10, 18, 0.62)";
     ctx.fillRect(0, 0, this.width, this.height);
-    ctx.strokeStyle = this.config.theme.gridMinor;
+
+    // Subtle crystalline CAD drafting grid
+    ctx.strokeStyle = this.energized ? "rgba(56, 189, 248, 0.08)" : "rgba(148, 163, 184, 0.05)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let x = 0; x < this.width; x += 28) {
+    for (let x = 0; x < this.width; x += 32) {
       ctx.moveTo(x, 0);
       ctx.lineTo(x, this.height);
     }
-    for (let y = 0; y < this.height; y += 28) {
+    for (let y = 0; y < this.height; y += 32) {
       ctx.moveTo(0, y);
       ctx.lineTo(this.width, y);
     }
@@ -562,7 +643,11 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
       nodeMap[n.id] = { ...n, pos: this._getNodePixelPos(n) };
     }
 
-    // Draw standard lineage Bezier noodles
+    // Draw organic glowing Crystalline & Brass Tree of Lineage Trunk + Canopy Boughs beneath the nodes!
+    this._drawCrystallineTreeSilhouette(ctx, nodeMap, tSec);
+
+    // Draw standard lineage Bezier bough conduits (respecting active Branch Lens spotlight!)
+    const lensNodes = this._getBranchNodeSet(this.activeBranchLens);
     for (const edge of this.config.finale.edges) {
       const a = nodeMap[edge.from].pos;
       const b = nodeMap[edge.to].pos;
@@ -575,17 +660,34 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
       ctx.moveTo(start.x, start.y);
       ctx.bezierCurveTo(start.x, midY, end.x, midY, end.x, end.y);
 
-      if (this.energized && edge.type === "inherit") {
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.72)";
-        ctx.lineWidth = 3;
+      const inLens = !lensNodes || (lensNodes.has(edge.from) && lensNodes.has(edge.to));
+      const targetFilled = Boolean(this.placements[edge.to]);
+      if (lensNodes && !inLens) {
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.14)";
+        ctx.lineWidth = 1.6;
+      } else if (lensNodes && inLens) {
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.94)";
+        ctx.lineWidth = 4.6;
         ctx.shadowColor = "#F59E0B";
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 18;
+      } else if (this.energized && edge.type === "inherit") {
+        ctx.strokeStyle = "rgba(246, 201, 94, 0.88)";
+        ctx.lineWidth = 3.8;
+        ctx.shadowColor = "#F59E0B";
+        ctx.shadowBlur = 14;
       } else if (this.energized) {
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.78)";
+        ctx.lineWidth = 3.0;
+        ctx.shadowColor = "#38BDF8";
+        ctx.shadowBlur = 10;
+      } else if (targetFilled) {
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.56)";
+        ctx.lineWidth = 2.8;
+        ctx.shadowColor = "#38BDF8";
+        ctx.shadowBlur = 8;
       } else {
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "rgba(196, 162, 101, 0.34)";
+        ctx.lineWidth = 2.4;
       }
       ctx.stroke();
       ctx.restore();
@@ -655,5 +757,96 @@ window.Quadra.NodeGraphEngine = class NodeGraphEngine {
       x: mt2 * mt * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t2 * t * p3.x,
       y: mt2 * mt * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t2 * t * p3.y
     };
+  }
+
+  /**
+   * Renders the luminous Crystalline & Brass Tree of Lineage trunk, Seal rings,
+   * roots, and canopy aura woven directly beneath the 8 quadrilateral nodes.
+   */
+  _drawCrystallineTreeSilhouette(ctx, nodeMap, tSec) {
+    const rootPos = nodeMap.QUADRILATERAL.pos;
+    const paraPos = nodeMap.PARALLELOGRAM.pos;
+    const sqPos = nodeMap.SQUARE.pos;
+    const cx = rootPos.x;
+    const sealY = (rootPos.y + paraPos.y) * 0.5;
+    const pulse = 0.5 + 0.5 * Math.sin((tSec || 0) * 1.8);
+
+    ctx.save();
+
+    // 1. Radiant crystalline canopy halo behind the Tree crown
+    const halo = ctx.createRadialGradient(cx, sealY + 40, 20, cx, sealY + 60, Math.min(this.width, this.height) * 0.58);
+    if (this.energized) {
+      halo.addColorStop(0, `rgba(246, 201, 94, ${(0.20 + pulse * 0.06).toFixed(3)})`);
+      halo.addColorStop(0.45, `rgba(56, 189, 248, ${(0.14 + pulse * 0.04).toFixed(3)})`);
+      halo.addColorStop(1, "rgba(10, 15, 26, 0)");
+    } else {
+      halo.addColorStop(0, `rgba(168, 85, 247, ${(0.12 + pulse * 0.04).toFixed(3)})`);
+      halo.addColorStop(0.5, "rgba(56, 189, 248, 0.06)");
+      halo.addColorStop(1, "rgba(10, 15, 26, 0)");
+    }
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    // 2. Central brass & crystal Master Seal astrolabe ring at the Tree heart
+    const ringR = Math.min(this.width, this.height) * 0.24;
+    ctx.save();
+    ctx.translate(cx, paraPos.y + (sqPos.y - paraPos.y) * 0.36);
+    ctx.rotate((tSec || 0) * (this.energized ? 0.14 : 0.03));
+    ctx.strokeStyle = this.energized ? "rgba(246, 201, 94, 0.26)" : "rgba(148, 163, 184, 0.14)";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([10, 10]);
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.rotate(-(tSec || 0) * 0.22);
+    ctx.strokeStyle = this.energized ? "rgba(56, 189, 248, 0.24)" : "rgba(167, 139, 250, 0.14)";
+    ctx.setLineDash([4, 14]);
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR * 1.24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Organic crystalline trunk & root tendrils anchoring the Tree of Lineage
+    ctx.lineCap = "round";
+    const trunkGrad = ctx.createLinearGradient(cx, rootPos.y, cx, this.height);
+    if (this.energized) {
+      trunkGrad.addColorStop(0, "rgba(125, 211, 252, 0.42)");
+      trunkGrad.addColorStop(0.5, "rgba(246, 201, 94, 0.34)");
+      trunkGrad.addColorStop(1, "rgba(56, 189, 248, 0.12)");
+    } else {
+      trunkGrad.addColorStop(0, "rgba(148, 163, 184, 0.22)");
+      trunkGrad.addColorStop(0.55, "rgba(167, 139, 250, 0.16)");
+      trunkGrad.addColorStop(1, "rgba(100, 116, 139, 0.06)");
+    }
+
+    // Twin intertwined crystalline trunk veins
+    [-16, 16].forEach((offset, idx) => {
+      ctx.strokeStyle = trunkGrad;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(cx + offset * 0.4, rootPos.y + 18);
+      ctx.bezierCurveTo(
+        cx - offset * 1.4,
+        paraPos.y,
+        cx + offset * 1.5,
+        (paraPos.y + sqPos.y) * 0.55,
+        cx + offset * (idx === 0 ? -3.2 : 3.2),
+        this.height + 10
+      );
+      ctx.stroke();
+    });
+
+    // Wide spreading roots at base of the Tree
+    [-180, -95, 95, 180].forEach((dx) => {
+      ctx.strokeStyle = this.energized ? "rgba(246, 201, 94, 0.18)" : "rgba(167, 139, 250, 0.12)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, sqPos.y + 10);
+      ctx.quadraticCurveTo(cx + dx * 0.55, sqPos.y + 42, cx + dx, this.height + 8);
+      ctx.stroke();
+    });
+
+    ctx.restore();
   }
 };

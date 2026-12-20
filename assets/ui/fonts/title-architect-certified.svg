@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 58">
+  <defs>
+    <linearGradient id="g_titlearchitectcertifiedsvg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF0"/>
+      <stop offset="28%" stop-color="#FCE089"/>
+      <stop offset="58%" stop-color="#D49B3E"/>
+      <stop offset="84%" stop-color="#8E5E1D"/>
+      <stop offset="100%" stop-color="#FFE9A2"/>
+    </linearGradient>
+    <filter id="f_titlearchitectcertifiedsvg" x="-10%" y="-22%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#050301" flood-opacity="0.96"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#F6C95E" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#f_titlearchitectcertifiedsvg)">
+    <text x="280" y="39" text-anchor="middle"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="32" font-weight="800" letter-spacing="3.2"
+          fill="url(#g_titlearchitectcertifiedsvg)" stroke="#35200A" stroke-width="1.35" paint-order="stroke">ARCHITECT CERTIFIED</text>
+  </g>
+</svg>

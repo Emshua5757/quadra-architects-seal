@@ -30,6 +30,174 @@ window.Quadra.GAME_CONFIG = {
     settingsLabel: "SETTINGS"
   },
 
+  /**
+   * Character Dialogue Frame Registry (User-Provided Artwork)
+   * Text safe-area percentages measured programmatically from 2986x1280 PNG templates.
+   */
+  characterDialogueFrames: {
+    VERO: {
+      name: "Master Vero",
+      image: "Story/Characters/Master Vero/Master Vero - Dialogue.png",
+      aspectRatio: "2986 / 1280",
+      textBounds: { left: "35.5%", right: "6.5%", top: "59%", bottom: "10%" }
+    },
+    REN: {
+      name: "Ren",
+      image: "Story/Characters/Ren/Ren - Dialogue.png",
+      aspectRatio: "2986 / 1280",
+      textBounds: { left: "46.8%", right: "8.2%", top: "47.5%", bottom: "14%" }
+    },
+    LYRA: {
+      name: "Lyra",
+      image: "Story/Characters/Lyra/Lyra - Dialogue.png",
+      aspectRatio: "2986 / 1280",
+      textBounds: { left: "34.5%", right: "8%", top: "48%", bottom: "14%" }
+    },
+    BRAM: {
+      name: "Bram",
+      image: "Story/Characters/Bram/Bram - Dialogue.png",
+      aspectRatio: "2986 / 1280",
+      textBounds: { left: "36.8%", right: "8%", top: "46%", bottom: "14%" }
+    },
+    VEX: {
+      name: "Vex",
+      image: "Story/Characters/Vex/Vex - Dialogue.png",
+      aspectRatio: "2986 / 1280",
+      textBounds: { left: "33.5%", right: "6.8%", top: "46%", bottom: "12%" }
+    },
+    KAELEN: {
+      name: "Kaelen",
+      image: "Story/Characters/Kaelen/Kaelen - Dialogue.png",
+      aspectRatio: "2986 / 1280",
+      textBounds: { left: "50.5%", right: "7.5%", top: "48%", bottom: "12%" }
+    }
+  },
+
+  /**
+   * Intro Cutscene Script (Follows Story/Intro - Cutscene.txt Verbatim)
+   * Voice-over MP3 clips mapped 1:1 to Story/Characters/.../Voice Lines/
+   */
+  introCutscene: {
+    voiceOverEnabled: true,
+    totalScenes: 5,
+    fadeToBlackMs: 850,
+    holdBlackMs: 280,
+    fadeInMs: 900,
+    beats: [
+      {
+        id: "scene1_1",
+        sceneNumber: 1,
+        sceneLabel: "QUADRA CITY // THE GOLDEN AGE",
+        sceneTitleFont: "assets/ui/fonts/scene-title-01.svg",
+        image: "assets/cutscene/scene1-quadra-panorama.jpg",
+        motion: "ken-burns-golden",
+        vfx: "golden-motes",
+        sfx: "scene1",
+        speakerType: "NARRATOR",
+        speakerLabel: "NARRATOR",
+        tone: "warm",
+        text: "High above the endless sea of clouds once floated a paradise of brass, stone, and sky—a marvel previously known as Quadra City. For centuries, it stood untouchable, held aloft not by magic, but by pure geometric precision.",
+        voiceClip: "Story/Characters/Narrator/Voice Lines/Narrator - 1st line.mp3"
+      },
+      {
+        id: "scene2_1",
+        sceneNumber: 2,
+        sceneLabel: "THE SKEW // SKY-QUAKE",
+        sceneTitleFont: "assets/ui/fonts/scene-title-02.svg",
+        image: "assets/cutscene/scene2-the-skew.jpg",
+        motion: "ken-burns-skew",
+        vfx: "violet-storm",
+        sfx: "scene2",
+        entryEffect: "skew-impact",
+        speakerType: "NARRATOR",
+        speakerLabel: "NARRATOR",
+        tone: "tense",
+        text: "Everything went down the day a mysterious sky-quake tore through the horizon—an event the citizens named The Skew.",
+        voiceClip: "Story/Characters/Narrator/Voice Lines/Narrator - 2nd line.mp3"
+      },
+      {
+        id: "scene2_2",
+        sceneNumber: 2,
+        sceneLabel: "THE SKEW // SKY-QUAKE",
+        sceneTitleFont: "assets/ui/fonts/scene-title-02.svg",
+        image: "assets/cutscene/scene2-the-skew.jpg",
+        keepVisual: true,
+        vfx: "violet-storm",
+        sfx: "scene2b",
+        speakerType: "NARRATOR",
+        speakerLabel: "NARRATOR",
+        tone: "tense",
+        text: "At first, everyone believed it was just a natural disaster. No towers crumbled. Not a single citizen was injured. Everyone breathed a sigh of relief... but little did they know, the damage was far greater than they had imagined.",
+        voiceClip: "Story/Characters/Narrator/Voice Lines/Narrator - 3rd line.mp3"
+      },
+      {
+        id: "scene3_1",
+        sceneNumber: 3,
+        sceneLabel: "THE MASTER SEAL // SHATTERED",
+        sceneTitleFont: "assets/ui/fonts/scene-title-03.svg",
+        image: "assets/cutscene/scene3-master-seal-shatter.jpg",
+        motion: "ken-burns-dive",
+        vfx: "sigil-shatter",
+        sfx: "scene3",
+        entryEffect: "dark-dive",
+        speakerType: "NARRATOR",
+        speakerLabel: "NARRATOR",
+        tone: "ominous",
+        text: "Right at the heart of the city lies a towering crystalline tree holding the entire mechanism of Quadra together—known as the Master Seal.",
+        voiceClip: "Story/Characters/Narrator/Voice Lines/Narrator - 4th line.mp3"
+      },
+      {
+        id: "scene3_2",
+        sceneNumber: 3,
+        sceneLabel: "THE MASTER SEAL // SHATTERED",
+        sceneTitleFont: "assets/ui/fonts/scene-title-03.svg",
+        image: "assets/cutscene/scene3-master-seal-shatter.jpg",
+        keepVisual: true,
+        vfx: "sigil-shatter-dim",
+        speakerType: "NARRATOR",
+        speakerLabel: "NARRATOR",
+        tone: "ominous",
+        text: "The Skew did not strike at random. The Master Seal was the target. With its laws shattered, right angles slumped, bridges began to warp, and Quadra City started to sink into the clouds.",
+        voiceClip: "Story/Characters/Narrator/Voice Lines/Narrator - 5th line.mp3"
+      },
+      {
+        id: "scene4_1",
+        sceneNumber: 4,
+        sceneLabel: "THE ARCHITECTS' GUILD // CALL TO DUTY",
+        sceneTitleFont: "assets/ui/fonts/scene-title-04.svg",
+        flashImage: "assets/cutscene/scene4a-kaelen-silhouette.jpg",
+        flashDurationMs: 1100,
+        image: "assets/cutscene/scene4b-guild-blueprint.jpg",
+        motion: "ken-burns-blueprint",
+        vfx: "holo-blueprint",
+        sfx: "scene4",
+        entryEffect: "silhouette-to-blueprint",
+        speakerType: "NARRATOR",
+        speakerLabel: "NARRATOR",
+        tone: "inspiring",
+        text: "Now, with the senior engineers trapped, the fate of the sky-city rests on a new Apprentice Architect. Alongside Master Vero, Lyra, Bram, and Vex, your mission is clear: repair the failing districts, restore the Master Seal, and uncover the hidden truth behind who—or what—truly triggered The Skew.",
+        voiceClip: "Story/Characters/Narrator/Voice Lines/Narrator - 6th line.mp3"
+      },
+      {
+        id: "scene5_1",
+        sceneNumber: 5,
+        sceneLabel: "GUILD TERMINAL // CREDENTIAL LOCK",
+        sceneTitleFont: "assets/ui/fonts/scene-title-05.svg",
+        image: "assets/cutscene/scene5-guild-terminal.jpg",
+        motion: "ken-burns-terminal",
+        vfx: "terminal-wireframe",
+        sfx: "scene5",
+        entryEffect: "holo-lock",
+        speakerType: "CHARACTER",
+        characterKey: "VERO",
+        speakerLabel: "MASTER VERO",
+        tone: "direct",
+        text: "Time is running out, Apprentice. Step up to the terminal and register your credentials. Quadra is counting on you.",
+        voiceClip: "Story/Characters/Master Vero/Voice Lines/Master Vero - 1st line.mp3"
+      }
+    ]
+  },
+
   theme: {
     bg: "#121418",
     bgPanel: "#181B22",

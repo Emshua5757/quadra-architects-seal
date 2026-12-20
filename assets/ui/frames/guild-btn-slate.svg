@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 68" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sBtnBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6CA8E"/>
+      <stop offset="42%" stop-color="#A88248"/>
+      <stop offset="76%" stop-color="#6B4D24"/>
+      <stop offset="100%" stop-color="#DFC181"/>
+    </linearGradient>
+    <linearGradient id="sBtnCore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#222F3D"/>
+      <stop offset="52%" stop-color="#141D28"/>
+      <stop offset="100%" stop-color="#0C1119"/>
+    </linearGradient>
+    <radialGradient id="sRivet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#F7E3B0"/>
+      <stop offset="55%" stop-color="#9A763F"/>
+      <stop offset="100%" stop-color="#35230F"/>
+    </radialGradient>
+  </defs>
+  <polygon points="3,34 19,20 24,34 19,48" fill="url(#sBtnBrass)" stroke="#33210E" stroke-width="1.3"/>
+  <polygon points="277,34 261,20 256,34 261,48" fill="url(#sBtnBrass)" stroke="#33210E" stroke-width="1.3"/>
+  <polygon points="30,6 250,6 268,34 250,62 30,62 12,34" fill="url(#sBtnCore)" stroke="url(#sBtnBrass)" stroke-width="3.2"/>
+  <polygon points="33,11 247,11 262,34 247,57 33,57 18,34" fill="none" stroke="#3A2814" stroke-width="1.7"/>
+  <polygon points="36,14 244,14 257,34 244,54 36,54 23,34" fill="none" stroke="#CFB68A" stroke-opacity="0.42" stroke-width="1.1"/>
+  <polygon points="23,34 30,27 37,34 30,41" fill="#18232F" stroke="#CFB68A" stroke-width="1.3"/>
+  <polygon points="243,34 250,27 257,34 250,41" fill="#18232F" stroke="#CFB68A" stroke-width="1.3"/>
+  <circle cx="40" cy="16" r="2.2" fill="url(#sRivet)" stroke="#2A1A0B" stroke-width="0.8"/>
+  <circle cx="240" cy="16" r="2.2" fill="url(#sRivet)" stroke="#2A1A0B" stroke-width="0.8"/>
+  <circle cx="40" cy="52" r="2.2" fill="url(#sRivet)" stroke="#2A1A0B" stroke-width="0.8"/>
+  <circle cx="240" cy="52" r="2.2" fill="url(#sRivet)" stroke="#2A1A0B" stroke-width="0.8"/>
+</svg>

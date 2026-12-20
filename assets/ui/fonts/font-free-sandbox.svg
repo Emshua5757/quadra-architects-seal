@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 46">
+  <defs>
+    <linearGradient id="g_fontfreesandboxsvg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F0F9FF"/>
+      <stop offset="28%" stop-color="#BAE6FD"/>
+      <stop offset="58%" stop-color="#38BDF8"/>
+      <stop offset="84%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <filter id="f_fontfreesandboxsvg" x="-10%" y="-22%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#050301" flood-opacity="0.96"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#38BDF8" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#f_fontfreesandboxsvg)">
+    <text x="134" y="31" text-anchor="middle"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14.5" font-weight="800" letter-spacing="3.2"
+          fill="url(#g_fontfreesandboxsvg)" stroke="#0C2438" stroke-width="1.35" paint-order="stroke">FREE-DRAW SANDBOX</text>
+  </g>
+</svg>

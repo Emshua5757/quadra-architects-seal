@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 48">
+  <defs>
+    <linearGradient id="entTextGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFCE6"/>
+      <stop offset="30%" stop-color="#FCE089"/>
+      <stop offset="58%" stop-color="#CF963D"/>
+      <stop offset="86%" stop-color="#8F5E1E"/>
+      <stop offset="100%" stop-color="#FFE79E"/>
+    </linearGradient>
+    <linearGradient id="keycapBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2BD"/>
+      <stop offset="45%" stop-color="#C89748"/>
+      <stop offset="100%" stop-color="#6B4A1E"/>
+    </linearGradient>
+    <linearGradient id="keycapCore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D2418"/>
+      <stop offset="100%" stop-color="#17120C"/>
+    </linearGradient>
+    <filter id="entTextShadow" x="-8%" y="-20%" width="116%" height="145%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.3" flood-color="#070401" flood-opacity="0.95"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="2.8" flood-color="#F6C95E" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#entTextShadow)">
+    <!-- "PRESS" chiseled gold serif -->
+    <text x="20" y="31"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="18.5" font-weight="800" letter-spacing="3.5"
+          fill="url(#entTextGold)" stroke="#38220B" stroke-width="1.1" paint-order="stroke">
+      PRESS
+    </text>
+
+    <!-- Ornate chamfered brass ENTER keycap crest -->
+    <polygon points="122,9 232,9 240,17 240,31 232,39 122,39 114,31 114,17"
+             fill="url(#keycapCore)" stroke="url(#keycapBevel)" stroke-width="2.2"/>
+    <polygon points="124,12.5 230,12.5 236,18.5 236,29.5 230,35.5 124,35.5 118,29.5 118,18.5"
+             fill="none" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="177" y="30" text-anchor="middle"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="18.5" font-weight="800" letter-spacing="3.2"
+          fill="url(#entTextGold)" stroke="#2E1A07" stroke-width="1.1" paint-order="stroke">
+      ENTER
+    </text>
+
+    <!-- Forged glowing return-arrow glyph -->
+    <path d="M276,14 L276,26 L260,26 L260,20 L249,28 L260,36 L260,30 L280,30 L280,14 Z"
+          fill="#7DD3FC" stroke="#0F2D42" stroke-width="1.2" stroke-linejoin="round"/>
+  </g>
+</svg>

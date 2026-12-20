@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48">
+  <defs>
+    <linearGradient id="chiselGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBE0"/>
+      <stop offset="28%" stop-color="#FCE089"/>
+      <stop offset="56%" stop-color="#D49D42"/>
+      <stop offset="84%" stop-color="#9A6822"/>
+      <stop offset="100%" stop-color="#FFE69A"/>
+    </linearGradient>
+    <linearGradient id="cyanAccent" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <filter id="goldEmboss" x="-10%" y="-18%" width="120%" height="145%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.4" flood-color="#0A0602" flood-opacity="0.95"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#F6C95E" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#goldEmboss)">
+    <!-- Chiseled gilded steampunk display text -->
+    <text x="16" y="33"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="25" font-weight="800" letter-spacing="5"
+          fill="url(#chiselGold)" stroke="#3B230C" stroke-width="1.35" paint-order="stroke">
+      SKIP
+    </text>
+
+    <!-- Forged double-arrow skip crest -->
+    <polygon points="124,13 140,24 124,35 129,24" fill="url(#chiselGold)" stroke="#3B230C" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="140,13 156,24 140,35 145,24" fill="url(#cyanAccent)" stroke="#163449" stroke-width="1.1" stroke-linejoin="round"/>
+    <rect x="159" y="13" width="4.5" height="22" rx="1" fill="url(#chiselGold)" stroke="#3B230C" stroke-width="1.1"/>
+  </g>
+</svg>

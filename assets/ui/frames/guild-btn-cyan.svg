@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 68" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="cBtnTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="28%" stop-color="#5CD2F8"/>
+      <stop offset="56%" stop-color="#C89A4B"/>
+      <stop offset="82%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#FFE79B"/>
+    </linearGradient>
+    <linearGradient id="cBtnCore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#173146"/>
+      <stop offset="52%" stop-color="#0E1E2E"/>
+      <stop offset="100%" stop-color="#08121D"/>
+    </linearGradient>
+    <radialGradient id="cRivet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF5CC"/>
+      <stop offset="55%" stop-color="#B98A42"/>
+      <stop offset="100%" stop-color="#3C270F"/>
+    </radialGradient>
+  </defs>
+  <polygon points="3,34 19,20 24,34 19,48" fill="url(#cBtnTrim)" stroke="#16324A" stroke-width="1.3"/>
+  <polygon points="277,34 261,20 256,34 261,48" fill="url(#cBtnTrim)" stroke="#16324A" stroke-width="1.3"/>
+  <polygon points="30,6 250,6 268,34 250,62 30,62 12,34" fill="url(#cBtnCore)" stroke="url(#cBtnTrim)" stroke-width="3.6"/>
+  <polygon points="33,11 247,11 262,34 247,57 33,57 18,34" fill="none" stroke="#1F3B52" stroke-width="1.8"/>
+  <polygon points="36,14 244,14 257,34 244,54 36,54 23,34" fill="none" stroke="#7DD3FC" stroke-opacity="0.72" stroke-width="1.2"/>
+  <polygon points="23,34 30,27 37,34 30,41" fill="#0F263A" stroke="#7DD3FC" stroke-width="1.4"/>
+  <polygon points="27,34 30,31 33,34 30,37" fill="#38BDF8"/>
+  <polygon points="243,34 250,27 257,34 250,41" fill="#0F263A" stroke="#7DD3FC" stroke-width="1.4"/>
+  <polygon points="247,34 250,31 253,34 250,37" fill="#38BDF8"/>
+  <circle cx="40" cy="16" r="2.4" fill="url(#cRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="240" cy="16" r="2.4" fill="url(#cRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="40" cy="52" r="2.4" fill="url(#cRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+  <circle cx="240" cy="52" r="2.4" fill="url(#cRivet)" stroke="#2F1D0C" stroke-width="0.8"/>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 76" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="brassOuter" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2BD"/>
+      <stop offset="18%" stop-color="#E5BC6E"/>
+      <stop offset="48%" stop-color="#B78C47"/>
+      <stop offset="78%" stop-color="#7D5A2A"/>
+      <stop offset="100%" stop-color="#DFB873"/>
+    </linearGradient>
+    <linearGradient id="brassBevel" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6B4C23"/>
+      <stop offset="12%" stop-color="#F6D17B"/>
+      <stop offset="50%" stop-color="#CFB68A"/>
+      <stop offset="88%" stop-color="#F6D17B"/>
+      <stop offset="100%" stop-color="#6B4C23"/>
+    </linearGradient>
+    <linearGradient id="slateFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1D2B38" stop-opacity="0.95"/>
+      <stop offset="52%" stop-color="#121C27" stop-opacity="0.97"/>
+      <stop offset="100%" stop-color="#0B121B" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="cyanTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.15"/>
+      <stop offset="20%" stop-color="#7DD3FC" stop-opacity="0.8"/>
+      <stop offset="80%" stop-color="#7DD3FC" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15"/>
+    </linearGradient>
+    <radialGradient id="rivetGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF4C8"/>
+      <stop offset="50%" stop-color="#B98E48"/>
+      <stop offset="100%" stop-color="#3F2A12"/>
+    </radialGradient>
+    <filter id="plateShadow" x="-5%" y="-15%" width="110%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.72"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#plateShadow)">
+    <!-- Side ornamental brass wings -->
+    <polygon points="2,38 20,24 20,52" fill="url(#brassOuter)" stroke="#3B2611" stroke-width="1.6"/>
+    <polygon points="638,38 620,24 620,52" fill="url(#brassOuter)" stroke="#3B2611" stroke-width="1.6"/>
+
+    <!-- Main chamfered bronze outer plate -->
+    <polygon points="28,6 612,6 630,22 630,54 612,70 28,70 10,54 10,22"
+             fill="url(#slateFill)" stroke="url(#brassOuter)" stroke-width="3.6"/>
+
+    <!-- Inner engraved dark-bronze groove -->
+    <polygon points="31,10.5 609,10.5 625,24 625,52 609,65.5 31,65.5 15,52 15,24"
+             fill="none" stroke="#3E2A14" stroke-width="2"/>
+
+    <!-- Glowing cyan CAD blueprint hairline -->
+    <polygon points="34,13.5 606,13.5 621,26 621,50 606,62.5 34,62.5 19,50 19,26"
+             fill="none" stroke="url(#cyanTrim)" stroke-width="1.2"/>
+
+    <!-- Top & bottom decorative brass crest bars -->
+    <polygon points="180,3 460,3 450,9 190,9" fill="url(#brassBevel)" stroke="#3B2611" stroke-width="1"/>
+    <polygon points="200,67 440,67 448,73 192,73" fill="url(#brassBevel)" stroke="#3B2611" stroke-width="1"/>
+
+    <!-- Corner brass armor brackets -->
+    <path d="M12,24 L28,8 L52,8 L44,15 L31,15 L19,26 Z" fill="url(#brassOuter)" stroke="#3D2812" stroke-width="1.1"/>
+    <path d="M628,24 L612,8 L588,8 L596,15 L609,15 L621,26 Z" fill="url(#brassOuter)" stroke="#3D2812" stroke-width="1.1"/>
+    <path d="M12,52 L28,68 L52,68 L44,61 L31,61 L19,50 Z" fill="url(#brassOuter)" stroke="#3D2812" stroke-width="1.1"/>
+    <path d="M628,52 L612,68 L588,68 L596,61 L609,61 L621,50 Z" fill="url(#brassOuter)" stroke="#3D2812" stroke-width="1.1"/>
+
+    <!-- Embossed brass rivets -->
+    <circle cx="29" cy="18" r="3" fill="url(#rivetGrad)" stroke="#2E1D0C" stroke-width="0.9"/>
+    <circle cx="611" cy="18" r="3" fill="url(#rivetGrad)" stroke="#2E1D0C" stroke-width="0.9"/>
+    <circle cx="29" cy="58" r="3" fill="url(#rivetGrad)" stroke="#2E1D0C" stroke-width="0.9"/>
+    <circle cx="611" cy="58" r="3" fill="url(#rivetGrad)" stroke="#2E1D0C" stroke-width="0.9"/>
+
+    <!-- Left & right diamond accent jewels -->
+    <polygon points="15,38 22,31 29,38 22,45" fill="#1F3447" stroke="#F4CD72" stroke-width="1.4"/>
+    <polygon points="19,38 22,35 25,38 22,41" fill="#38BDF8"/>
+    <polygon points="611,38 618,31 625,38 618,45" fill="#1F3447" stroke="#F4CD72" stroke-width="1.4"/>
+    <polygon points="615,38 618,35 621,38 618,41" fill="#F6C95E"/>
+  </g>
+</svg>

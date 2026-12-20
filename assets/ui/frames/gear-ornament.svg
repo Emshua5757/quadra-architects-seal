@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="gearGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCE094"/>
+      <stop offset="35%" stop-color="#C9994A"/>
+      <stop offset="72%" stop-color="#7B5623"/>
+      <stop offset="100%" stop-color="#DFB86B"/>
+    </linearGradient>
+    <radialGradient id="gearHub" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFF2BD"/>
+      <stop offset="55%" stop-color="#A87C39"/>
+      <stop offset="100%" stop-color="#4A3114"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#gearGold)" stroke="#3B2510" stroke-width="1.6" stroke-linejoin="round">
+    <!-- 12 machined brass gear teeth -->
+    <path d="
+      M45,4 L55,4 L57,14 A37,37 0 0,1 65,16.5 L72,9 L80.5,15 L77,25 A37,37 0 0,1 83.5,35 L93.5,33 L96,43 L87,48
+      A37,37 0 0,1 87,52 L96,57 L93.5,67 L83.5,65 A37,37 0 0,1 77,75 L80.5,85 L72,91 L65,83.5
+      A37,37 0 0,1 57,86 L55,96 L45,96 L43,86 A37,37 0 0,1 35,83.5 L28,91 L19.5,85 L23,75
+      A37,37 0 0,1 16.5,65 L6.5,67 L4,57 L13,52 A37,37 0 0,1 13,48 L4,43 L6.5,33 L16.5,35
+      A37,37 0 0,1 23,25 L19.5,15 L28,9 L35,16.5 A37,37 0 0,1 43,14 Z
+    "/>
+    <!-- Cutout spokes -->
+    <circle cx="50" cy="50" r="26" fill="#101822" stroke="#3B2510" stroke-width="1.6"/>
+    <!-- 4 inner brass spokes -->
+    <rect x="46.5" y="23" width="7" height="54" fill="url(#gearGold)" stroke="#3B2510" stroke-width="1.2"/>
+    <rect x="23" y="46.5" width="54" height="7" fill="url(#gearGold)" stroke="#3B2510" stroke-width="1.2"/>
+    <!-- Center hub & axle -->
+    <circle cx="50" cy="50" r="13" fill="url(#gearHub)" stroke="#3B2510" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="5.5" fill="#131E29" stroke="#F6C95E" stroke-width="1.2"/>
+  </g>
+</svg>

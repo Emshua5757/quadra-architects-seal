@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 278 46">
+  <defs>
+    <linearGradient id="g_fontnextcodesvg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F0F9FF"/>
+      <stop offset="28%" stop-color="#BAE6FD"/>
+      <stop offset="58%" stop-color="#38BDF8"/>
+      <stop offset="84%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <filter id="f_fontnextcodesvg" x="-8%" y="-20%" width="116%" height="145%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.2" flood-color="#050402" flood-opacity="0.95"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#38BDF8" flood-opacity="0.34"/>
+    </filter>
+  </defs>
+  <g filter="url(#f_fontnextcodesvg)">
+    
+    <text x="129" y="30" text-anchor="middle"
+          font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14.5" font-weight="800" letter-spacing="2"
+          fill="url(#g_fontnextcodesvg)" stroke="#0C2438" stroke-width="1.1" paint-order="stroke">NEXT: CLASS CODE</text>
+    <polygon points="248,16 261,23 248,30 252,23" fill="#7DD3FC" stroke="#0C2438" stroke-width="1"/>
+  </g>
+</svg>

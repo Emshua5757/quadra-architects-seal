@@ -25,11 +25,39 @@ window.Quadra.GameApp = class GameApp {
       audio: this.audio,
       onDialogue: (text) => this.typeDialogue("finale-dialogue-text", text),
       onMistake: (pillar) => this.recordMistake(pillar),
-      onComplete: () => this.goToState("VICTORY")
+      onComplete: () => this.playEpilogueThenVictory()
+    });
+
+    this.registry = new window.Quadra.RegistryStore();
+
+    this.cutscene = new window.Quadra.CutsceneEngine({
+      config: this.config,
+      audio: this.audio,
+      onComplete: () => {
+        this.goToState("STUDENT_REGISTRATION");
+      }
+    });
+
+    this.lessonController = new window.Quadra.LessonBriefingController({
+      audio: this.audio
+    });
+
+    this.portal = new window.Quadra.PortalController({
+      store: this.registry,
+      audio: this.audio,
+      onStudentReady: (session) => {
+        this._syncHudStudentBadge(session);
+        this.startTimeMs = Date.now();
+        this.finishTimeMs = null;
+        this.playChapterFlow("PROLOGUE");
+      },
+      onBackToTitle: () => this.goToState("TITLE"),
+      onOpenAdminScreen: () => this.goToState("ADMIN_PORTAL"),
+      onOpenChapters: () => this.openChapterModal()
     });
 
     // Core finite state machine
-    this.currentScreen = "TITLE"; // TITLE | PROLOGUE | STAGE_1..5B | FINALE_NODE_TREE | VICTORY | SANDBOX
+    this.currentScreen = "TITLE"; // TITLE | INTRO_CUTSCENE | STUDENT_REGISTRATION | ADMIN_PORTAL | LESSON_BRIEFING | PROLOGUE | STAGE_1..5B | FINALE_NODE_TREE | VICTORY | SANDBOX
     this.completedStages = new Set();
     this.unlockedCodexStageIndex = 0;
 
@@ -46,6 +74,10 @@ window.Quadra.GameApp = class GameApp {
     this.snapGrid = false;
     this.calibrationMode = false;
     this.invariantsObserved = false;
+    this.guidedCheckPassed = false;
+    this.activeInspectorLens = "sides"; // sides | angles | diagonals | midsegment | invariants
+    this.activeCanvasHighlight = "sides"; // sides | angles | diagonals | midsegment | null
+    this.prologueLens = "angles"; // sides | angles | none
     this.stageDragDistance = 0;
     this.hoveredVertex = null;
     this.draggingVertex = null;
@@ -127,24 +159,32 @@ window.Quadra.GameApp = class GameApp {
   }
 
   _bindEvents() {
-    // Title screen ornate buttons & Settings modal
+    // Title screen ornate buttons & Settings / Admin modals
     const startBtn = document.getElementById("btn-start-game");
     const settingsBtn = document.getElementById("btn-open-settings");
+    const adminBtn = document.getElementById("btn-open-admin");
 
     startBtn.addEventListener("mouseenter", () => this.audio.playSnap());
     settingsBtn.addEventListener("mouseenter", () => this.audio.playSnap());
+    if (adminBtn) adminBtn.addEventListener("mouseenter", () => this.audio.playSnap());
 
     startBtn.addEventListener("click", () => {
-      this.audio.playInvariantLock();
-      this.startTimeMs = Date.now();
-      this.finishTimeMs = null;
-      this.goToState("PROLOGUE");
+      if (this.cutscene && (this.cutscene.active || this.cutscene.transitioning)) return;
+      this.currentScreen = "INTRO_CUTSCENE";
+      this.cutscene.startFromTitle();
     });
 
     settingsBtn.addEventListener("click", () => {
       this.audio.playClick(560);
       this.openSettingsModal();
     });
+
+    if (adminBtn) {
+      adminBtn.addEventListener("click", () => {
+        this.audio.playClick(620);
+        this.portal.openAdminLoginModal();
+      });
+    }
 
     document.getElementById("btn-close-settings").addEventListener("click", () => this.closeSettingsModal());
     document.getElementById("btn-done-settings").addEventListener("click", () => this.closeSettingsModal());
@@ -177,11 +217,12 @@ window.Quadra.GameApp = class GameApp {
     });
 
     document.getElementById("btn-title-audio").addEventListener("click", () => this._toggleAudioUI());
+    document.getElementById("btn-cutscene-audio").addEventListener("click", () => this._toggleAudioUI());
     document.getElementById("btn-hud-audio").addEventListener("click", () => this._toggleAudioUI());
     document.getElementById("btn-finale-audio").addEventListener("click", () => this._toggleAudioUI());
 
-    // Fullscreen triggers (Title corner, Settings modal, HUD, Finale, + 'F' shortcut)
-    ["btn-title-fullscreen", "btn-settings-fullscreen", "btn-hud-fullscreen", "btn-finale-fullscreen"].forEach((id) => {
+    // Fullscreen triggers (Title corner, Cutscene bar, Settings modal, HUD, Finale, + 'F' shortcut)
+    ["btn-title-fullscreen", "btn-cutscene-fullscreen", "btn-settings-fullscreen", "btn-hud-fullscreen", "btn-finale-fullscreen"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("click", () => this.toggleFullscreen());
     });
@@ -232,7 +273,25 @@ window.Quadra.GameApp = class GameApp {
       }
     });
 
-    // Viewport controls
+    // Viewport controls (Part Locking, Grid Snap, Reset Mesh)
+    const btnLockSides = document.getElementById("btn-lock-sides");
+    if (btnLockSides) {
+      btnLockSides.addEventListener("click", () => {
+        if (this.calibrationMode) return;
+        const next = this.solver.partLockMode === "sides" ? "none" : "sides";
+        this.setPartLockMode(next, true);
+      });
+    }
+
+    const btnLockAngles = document.getElementById("btn-lock-angles");
+    if (btnLockAngles) {
+      btnLockAngles.addEventListener("click", () => {
+        if (this.calibrationMode) return;
+        const next = this.solver.partLockMode === "angles" ? "none" : "angles";
+        this.setPartLockMode(next, true);
+      });
+    }
+
     document.getElementById("btn-snap-grid").addEventListener("click", (e) => {
       this.snapGrid = !this.snapGrid;
       this.audio.playSwitch(this.snapGrid);
@@ -246,11 +305,11 @@ window.Quadra.GameApp = class GameApp {
       this.solver.resetCurrentState();
     });
 
-    // Prologue CTA
+    // Prologue CTA -> Act I Story Interlude + Codex Briefing + Aqueduct Gate
     document.getElementById("btn-enter-act1").addEventListener("click", () => {
       this.audio.playSuccess();
       this.completedStages.add("PROLOGUE");
-      this.goToState("STAGE_1_PARALLELOGRAM");
+      this.playChapterFlow("STAGE_1_PARALLELOGRAM");
     });
 
     // Discovery -> Calibration -> Next Stage
@@ -289,8 +348,41 @@ window.Quadra.GameApp = class GameApp {
       this.mistakes = { parallelogram: 0, special: 0, trapkite: 0, taxonomy: 0 };
       this.startTimeMs = Date.now();
       this.finishTimeMs = null;
-      this.goToState("PROLOGUE");
+      this.playChapterFlow("PROLOGUE");
     });
+    const vicTitleBtn = document.getElementById("btn-victory-title");
+    if (vicTitleBtn) {
+      vicTitleBtn.addEventListener("click", () => {
+        this.audio.playClick(500);
+        this.goToState("TITLE");
+      });
+    }
+
+    // Button-based Live Inspector Lenses (Highlights exact feature on the interactive lab canvas!)
+    document.querySelectorAll("#inspector-lens-tabs .lens-btn").forEach((btn) => {
+      btn.addEventListener("mouseenter", () => this.audio.playSnap());
+      btn.addEventListener("click", () => {
+        const lens = btn.dataset.lens;
+        if (!lens) return;
+        this.audio.playClick(580);
+        this.setInspectorLens(lens);
+      });
+    });
+
+    // Prologue Interactive Lens Pills
+    document.querySelectorAll("#prologue-lens-pills [data-prologue-lens]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lens = btn.dataset.prologueLens || "none";
+        this.audio.playSnap();
+        this.prologueLens = lens;
+        document.querySelectorAll("#prologue-lens-pills [data-prologue-lens]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.prologueLens === lens);
+        });
+      });
+    });
+
+    // Bind composite proximity interactivity on Victory Screen plaques
+    this._bindVictoryCompositeFX();
 
     // 2D CAD Canvas Pointer Events (Mouse + Touch)
     this.cadCanvas.addEventListener("pointerdown", (e) => this._onCanvasPointerDown(e));
@@ -305,6 +397,12 @@ window.Quadra.GameApp = class GameApp {
     titleBtn.classList.toggle("on", on);
     document.getElementById("title-audio-label").textContent = on ? "AUDIO: ON" : "AUDIO: OFF";
     const icon = on ? "🔊" : "🔇";
+    if (this.cutscene) this.cutscene.setAudioMuted(!on);
+    const cutsceneAudioImg = document.getElementById("cutscene-audio-icon");
+    if (cutsceneAudioImg) {
+      cutsceneAudioImg.src = on ? "assets/ui/fonts/icon-audio-on.svg" : "assets/ui/fonts/icon-audio-off.svg";
+      cutsceneAudioImg.alt = on ? "Audio On" : "Audio Muted";
+    }
     document.getElementById("btn-hud-audio").textContent = icon;
     document.getElementById("btn-finale-audio").textContent = icon;
   }
@@ -333,6 +431,16 @@ window.Quadra.GameApp = class GameApp {
         el.title = isFs ? "Exit Fullscreen (F / Esc)" : "Enter Fullscreen (F)";
       }
     });
+    const cutsceneFsBtn = document.getElementById("btn-cutscene-fullscreen");
+    const cutsceneFsImg = document.getElementById("cutscene-fs-icon");
+    if (cutsceneFsBtn) {
+      cutsceneFsBtn.classList.toggle("active", isFs);
+      cutsceneFsBtn.title = isFs ? "Exit Fullscreen (F / Esc)" : "Enter Fullscreen (F)";
+    }
+    if (cutsceneFsImg) {
+      cutsceneFsImg.src = isFs ? "assets/ui/fonts/icon-fullscreen-exit.svg" : "assets/ui/fonts/icon-fullscreen-enter.svg";
+      cutsceneFsImg.alt = isFs ? "Exit Fullscreen" : "Enter Fullscreen";
+    }
     const settingsBtn = document.getElementById("btn-settings-fullscreen");
     const settingsLbl = document.getElementById("settings-fs-label");
     if (settingsBtn) settingsBtn.classList.toggle("on", isFs);
@@ -342,6 +450,7 @@ window.Quadra.GameApp = class GameApp {
 
   _resizeAll() {
     this.titleRenderer.resize();
+    if (this.cutscene) this.cutscene.resize();
     this.cadRenderer.resize();
     this.solver.setBounds(this.cadRenderer.width, this.cadRenderer.height);
     this.victoryRenderer.resize();
@@ -352,7 +461,13 @@ window.Quadra.GameApp = class GameApp {
 
   goToState(stateId) {
     this.currentScreen = stateId;
-    if (!this.startTimeMs && stateId !== "TITLE") {
+    if (
+      !this.startTimeMs &&
+      stateId !== "TITLE" &&
+      stateId !== "INTRO_CUTSCENE" &&
+      stateId !== "STUDENT_REGISTRATION" &&
+      stateId !== "ADMIN_PORTAL"
+    ) {
       this.startTimeMs = Date.now();
     }
 
@@ -366,55 +481,97 @@ window.Quadra.GameApp = class GameApp {
     }
 
     // Switch visible screen section
+    if (this.cutscene && stateId !== "INTRO_CUTSCENE") {
+      this.cutscene.forceClearCurtain();
+    }
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
 
     if (stateId === "TITLE") {
+      this.audio.stopCutsceneAudio(0.15);
       document.getElementById("screen-title").classList.add("active");
       this._resizeAll();
       return;
     }
 
+    if (stateId === "STUDENT_REGISTRATION") {
+      document.getElementById("screen-registration").classList.add("active");
+      this.portal.openRegistration();
+      return;
+    }
+
+    if (stateId === "ADMIN_PORTAL") {
+      this.audio.stopCutsceneAudio(0.15);
+      document.getElementById("screen-admin").classList.add("active");
+      this.portal.openAdminPortal();
+      return;
+    }
+
+    if (stateId === "LESSON_BRIEFING") {
+      this.audio.stopCutsceneAudio(0.15);
+      document.getElementById("screen-lesson").classList.add("active");
+      return;
+    }
+
     if (stateId === "FINALE_NODE_TREE") {
       document.getElementById("screen-finale").classList.add("active");
+      this._syncStudentProgressToStore(false);
       this._resizeAll();
       this.nodeGraph.init();
+      requestAnimationFrame(() => this.nodeGraph.resize());
       return;
     }
 
     if (stateId === "VICTORY") {
       if (!this.finishTimeMs) this.finishTimeMs = Date.now();
       document.getElementById("screen-victory").classList.add("active");
-      this._resizeAll();
       this._renderVictoryTelemetry();
-      this.audio.playSuccess();
+      this._resizeAll();
+      requestAnimationFrame(() => this._resizeAll());
+      this.audio.playVictoryFanfare();
       return;
     }
+
+    // Sync active apprentice progress to Teacher/Admin Roster
+    this._syncStudentProgressToStore(false);
 
     // PROLOGUE, STAGE_1..STAGE_5B, or SANDBOX -> Workstation screen
     document.getElementById("screen-workstation").classList.add("active");
     this.calibrationMode = false;
     this.invariantsObserved = false;
+    this.guidedCheckPassed = false;
     this.stageDragDistance = 0;
     this.draggingVertex = null;
     this.hoveredVertex = null;
+    this.setPartLockMode("none", false);
+
+    this._applyWorkstationDistrictBackdrop(stateId);
 
     const bodyEl = document.getElementById("workstation-body");
     const prologueHud = document.getElementById("prologue-hud");
     const sandboxBanner = document.getElementById("sandbox-banner");
     const sandboxPresets = document.getElementById("sandbox-presets");
+    const vpToolbar = document.getElementById("viewport-toolbar");
+    const btnSnapGrid = document.getElementById("btn-snap-grid");
+    const btnResetMesh = document.getElementById("btn-reset-mesh");
 
     if (stateId === "PROLOGUE") {
       bodyEl.classList.add("prologue-mode");
       prologueHud.classList.remove("hidden");
       sandboxBanner.classList.add("hidden");
       sandboxPresets.classList.add("hidden");
+      if (vpToolbar) vpToolbar.classList.remove("hidden");
+      if (btnSnapGrid) btnSnapGrid.classList.add("hidden");
+      if (btnResetMesh) btnResetMesh.classList.add("hidden");
 
       this.prologueDragSeconds = 0;
       this.prologueDraggedHandles.clear();
       this.prologueUnlocked = false;
       document.getElementById("btn-enter-act1").classList.add("hidden");
       document.getElementById("prologue-progress-note").classList.remove("hidden");
-      document.getElementById("prologue-progress-note").textContent = "Drag 2 vertex handles or test instability for 3s…";
+      document.getElementById("prologue-progress-note").textContent = "Step 1: Drag any glowing corner (A, B, C, or D) on the canvas…";
+
+      const hudNameEl = document.querySelector("#screen-workstation .vero-name");
+      if (hudNameEl) hudNameEl.textContent = "MASTER VERO // OBSERVATORY";
 
       this.switches = {
         onePairParallel: false,
@@ -429,17 +586,30 @@ window.Quadra.GameApp = class GameApp {
       document.getElementById("hud-stage-badge").textContent = this.config.stages.PROLOGUE.badge;
       this._renderProgressPips(0);
       this.typeDialogue("hud-dialogue-text", this.config.stages.PROLOGUE.dialogue);
+      this._syncGuidedLabBar();
       this._resizeAll();
+      requestAnimationFrame(() => {
+        this._resizeAll();
+        this.solver.setBounds(this.cadRenderer.width, this.cadRenderer.height);
+        this.solver.setState("FREE_QUAD", true);
+      });
       return;
     }
 
     // Standard Stage or Sandbox
     bodyEl.classList.remove("prologue-mode");
     prologueHud.classList.add("hidden");
+    if (vpToolbar) vpToolbar.classList.remove("hidden");
+    if (btnSnapGrid) btnSnapGrid.classList.remove("hidden");
+    if (btnResetMesh) btnResetMesh.classList.remove("hidden");
 
     if (stateId === "SANDBOX") {
       sandboxBanner.classList.remove("hidden");
       sandboxPresets.classList.remove("hidden");
+      const glb = document.getElementById("guided-lab-bar");
+      if (glb) glb.classList.add("hidden");
+      const hudNameEl = document.querySelector("#screen-workstation .vero-name");
+      if (hudNameEl) hudNameEl.textContent = "MASTER VERO // SANDBOX";
       document.getElementById("hud-stage-badge").textContent = "SANDBOX // FREE-DRAW CAD ENGINE";
       this._renderProgressPips(7);
       this.switches = {
@@ -455,21 +625,34 @@ window.Quadra.GameApp = class GameApp {
       this._buildSandboxPresets();
       this._renderSwitches();
       this._showDiscoveryDock();
-      document.getElementById("section-invariants").classList.add("hidden");
+      this._syncAvailableInspectorLenses("SANDBOX");
       document.getElementById("discovery-cta-box").classList.add("hidden");
-      this.typeDialogue("hud-dialogue-text", "Welcome to the Free-Draw CAD Sandbox. Toggle any constraint switch or select any of the 8 parametric states freely.");
+      this.typeDialogue("hud-dialogue-text", "Welcome to the Free-Draw CAD Sandbox. Toggle any constraint switch or select any feature button on the right to highlight it live!");
       this._resizeAll();
+      requestAnimationFrame(() => {
+        this._resizeAll();
+        this.solver.setBounds(this.cadRenderer.width, this.cadRenderer.height);
+      });
       return;
     }
 
     // Campaign Stage 1 - 5B
     sandboxBanner.classList.add("hidden");
     sandboxPresets.classList.add("hidden");
-    document.getElementById("section-invariants").classList.remove("hidden");
     document.getElementById("discovery-cta-box").classList.remove("hidden");
 
     const stage = this.config.stages[stateId];
     document.getElementById("hud-stage-badge").textContent = stage.badge;
+    const hudSpeakerMap = {
+      STAGE_1_PARALLELOGRAM: "LYRA // AQUEDUCT GATE",
+      STAGE_2_RECTANGLE: "LYRA // AQUEDUCT GATE",
+      STAGE_3_RHOMBUS: "MASTER VERO // GUILD RADIO",
+      STAGE_4_SQUARE: "MASTER VERO // KEYSTONE CORE",
+      STAGE_5A_ISO_TRAPEZOID: "BRAM // IRON VIADUCT",
+      STAGE_5B_KITE: "VEX // UPPER WIND-GATES"
+    };
+    const hudNameEl = document.querySelector("#screen-workstation .vero-name");
+    if (hudNameEl) hudNameEl.textContent = hudSpeakerMap[stateId] || "MASTER VERO";
     this._renderProgressPips(stage.pipIndex);
 
     this.switches = {
@@ -485,10 +668,62 @@ window.Quadra.GameApp = class GameApp {
     this.solver.setState(stage.initialState, true);
     this._renderSwitches();
     this._showDiscoveryDock();
+    this._syncAvailableInspectorLenses(stateId);
     this._renderInvariantsChecklist();
     this._updateSolverFooter();
+    this._syncGuidedLabBar();
     this.typeDialogue("hud-dialogue-text", stage.discoveryDialogue);
     this._resizeAll();
+    requestAnimationFrame(() => {
+      this._resizeAll();
+      this.solver.setBounds(this.cadRenderer.width, this.cadRenderer.height);
+      this.solver.setState(stage.initialState, true);
+    });
+  }
+
+  _applyWorkstationDistrictBackdrop(stateId) {
+    const bgEl = document.getElementById("workstation-scene-bg");
+    const tagEl = document.getElementById("workstation-district-tag");
+    const map = window.Quadra.STORY_CAMPAIGN && window.Quadra.STORY_CAMPAIGN.workstationBackdrops;
+    const entry = map && map[stateId];
+    if (bgEl && entry) {
+      bgEl.style.backgroundImage = `url("${encodeURI(entry.image)}")`;
+      bgEl.style.backgroundPosition = entry.pos || "center center";
+    }
+    if (tagEl && entry) {
+      tagEl.textContent = entry.district || "";
+    }
+  }
+
+  /**
+   * Seamless Narrative Campaign Transition:
+   * Story Interlude (Distinct Scene Art + Segmented Character Dialogue) -> Live Guided Interactive Lab
+   */
+  playChapterFlow(stageId) {
+    const campaign = window.Quadra.STORY_CAMPAIGN;
+    const chapter = campaign && campaign.chapters ? campaign.chapters[stageId] : null;
+    if (!chapter) {
+      this.goToState(stageId);
+      return;
+    }
+
+    this.currentScreen = "INTRO_CUTSCENE";
+    this.cutscene.playStoryChapter(chapter, () => {
+      this.goToState(stageId);
+    });
+  }
+
+  playEpilogueThenVictory() {
+    const campaign = window.Quadra.STORY_CAMPAIGN;
+    const epilogue = campaign && campaign.chapters ? campaign.chapters.EPILOGUE : null;
+    if (!epilogue) {
+      this.goToState("VICTORY");
+      return;
+    }
+    this.currentScreen = "INTRO_CUTSCENE";
+    this.cutscene.playStoryChapter(epilogue, () => {
+      this.goToState("VICTORY");
+    });
   }
 
   _advanceFromCurrentStage() {
@@ -505,7 +740,12 @@ window.Quadra.GameApp = class GameApp {
     ];
     const idx = order.indexOf(this.currentScreen);
     if (idx >= 0 && idx + 1 < order.length) {
-      this.goToState(order[idx + 1]);
+      const nextId = order[idx + 1];
+      if (nextId === "VICTORY") {
+        this.playEpilogueThenVictory();
+      } else {
+        this.playChapterFlow(nextId);
+      }
     }
   }
 
@@ -568,17 +808,32 @@ window.Quadra.GameApp = class GameApp {
     const stage = this.config.stages[this.currentScreen];
     const isSandbox = this.currentScreen === "SANDBOX";
 
+    // Determine next required switch to spotlight for Grade 9 step-by-step guidance
+    let spotlightSwitchId = null;
+    if (!isSandbox && !this.calibrationMode && stage && stage.requiredSwitches) {
+      for (const reqId of stage.requiredSwitches) {
+        if (!this.switches[reqId]) {
+          spotlightSwitchId = reqId;
+          break;
+        }
+      }
+    }
+
     for (const sw of this.config.switches) {
       const allowed = isSandbox || (stage && stage.allowedSwitches.includes(sw.id));
+      // During Campaign Acts, hide switches not needed for this Act so the lab stays focused & uncluttered!
+      if (!isSandbox && !allowed) continue;
+
       const isOn = !!this.switches[sw.id];
+      const isSpotlit = sw.id === spotlightSwitchId;
 
       const row = document.createElement("div");
-      row.className = `hw-switch ${isOn ? "active" : ""} ${!allowed || this.calibrationMode ? "locked" : ""}`;
+      row.className = `hw-switch ${isOn ? "active" : ""} ${this.calibrationMode ? "locked" : ""} ${isSpotlit ? "switch-spotlight" : ""}`;
       row.innerHTML = `
         <div class="hw-switch-left">
           <div class="hw-icon">${sw.icon}</div>
           <div class="hw-text">
-            <div class="hw-label">${sw.label}</div>
+            <div class="hw-label">${sw.label}${isSpotlit ? ' <span class="cue-pill">CLICK</span>' : ""}</div>
             <div class="hw-sub">${sw.sub}</div>
           </div>
         </div>
@@ -588,10 +843,6 @@ window.Quadra.GameApp = class GameApp {
       row.addEventListener("click", () => {
         if (this.calibrationMode) {
           this._showCadTooltip("Mesh is frozen during Blueprint Calibration. Return to Discovery to toggle constraints.");
-          return;
-        }
-        if (!allowed) {
-          this._showCadTooltip(`Switch [${sw.label}] is not part of this Act's blueprint.`);
           return;
         }
         this._toggleSwitch(sw.id);
@@ -651,6 +902,7 @@ window.Quadra.GameApp = class GameApp {
       this._buildSandboxPresets();
     }
     this._checkDiscoveryUnlock();
+    this._syncGuidedLabBar();
   }
 
   _resolveStateFromSwitches() {
@@ -699,21 +951,40 @@ window.Quadra.GameApp = class GameApp {
     list.innerHTML = "";
     for (const inv of stage.invariantsToObserve) {
       const card = document.createElement("div");
-      card.className = `inv-item ${this.invariantsObserved ? "locked-inv" : ""}`;
+      card.className = `inv-item inv-interactive ${this.invariantsObserved ? "locked-inv" : ""}`;
       card.innerHTML = `
         <div class="inv-item-top">
           <span class="inv-formula">${inv.label}</span>
-          <span class="inv-pill">${this.invariantsObserved ? "LOCKED INVARIANT" : "PENDING"}</span>
+          <span class="inv-pill">${this.invariantsObserved ? "LOCKED" : "INSPECT"}</span>
         </div>
         <div class="inv-desc">${inv.desc}</div>
       `;
+      card.addEventListener("click", () => {
+        this.audio.playSnap();
+        list.querySelectorAll(".inv-item").forEach((c) => c.classList.remove("inv-spotlit"));
+        card.classList.add("inv-spotlit");
+        const hl = this._inferHighlightFromInvariant(inv.id);
+        this.activeCanvasHighlight = hl;
+        if (hl === "diagonals" && !this.switches.showDiagonals) {
+          this.switches.showDiagonals = true;
+          this._renderSwitches();
+        }
+        const banner = document.getElementById("inspector-lens-banner");
+        if (banner) {
+          banner.innerHTML = `Spotlighting <strong>${inv.label}</strong> live on the canvas!`;
+        }
+      });
       list.appendChild(card);
     }
 
-    if (this.invariantsObserved) {
+    if (this.invariantsObserved && this.guidedCheckPassed) {
       cta.disabled = false;
       cta.textContent = "PROCEED TO CALIBRATION →";
       cta.classList.add("pulse-cta");
+    } else if (this.invariantsObserved && !this.guidedCheckPassed) {
+      cta.disabled = true;
+      cta.classList.remove("pulse-cta");
+      cta.textContent = "ANSWER QUICK CHECK BELOW ↓";
     } else {
       cta.disabled = true;
       cta.classList.remove("pulse-cta");
@@ -738,13 +1009,153 @@ window.Quadra.GameApp = class GameApp {
       this.cadRenderer.spawnBurst({ x: 0, y: 0 }, this.config.theme.gold, 28);
       this.cadRenderer.triggerFlash(this.config.theme.gold);
       this._renderInvariantsChecklist();
+      this._syncGuidedLabBar();
       this.typeDialogue(
         "hud-dialogue-text",
-        "All invariants confirmed! Even as you deform the mesh, those rules stay locked. Click [PROCEED TO CALIBRATION →]."
+        "Invariants locked! Answer the quick concept check at the bottom of the viewport (feel free to drag the shape to verify!) to unlock Calibration."
       );
     } else {
       this._renderInvariantsChecklist();
+      this._syncGuidedLabBar();
     }
+  }
+
+  /**
+   * Live Step-by-Step Guided Lab Bar inside the Workstation Viewport:
+   * Delivers ONE bite-sized cue at a time while the interactive CAD lab stays 100% live!
+   */
+  _syncGuidedLabBar() {
+    const bar = document.getElementById("guided-lab-bar");
+    if (!bar) return;
+    const campaign = window.Quadra.STORY_CAMPAIGN;
+    const chapter = campaign && campaign.chapters ? campaign.chapters[this.currentScreen] : null;
+    const gl = chapter && chapter.guidedLab;
+
+    if (!gl || this.currentScreen === "SANDBOX") {
+      bar.classList.add("hidden");
+      return;
+    }
+
+    bar.classList.remove("hidden");
+    const badgeEl = document.getElementById("glb-step-badge");
+    const purposeEl = document.getElementById("glb-purpose");
+    const cueEl = document.getElementById("glb-cue-text");
+    const detailEl = document.getElementById("glb-detail-text");
+    const checkArea = document.getElementById("glb-check-area");
+    const optsEl = document.getElementById("glb-check-options");
+    const fbEl = document.getElementById("glb-check-feedback");
+
+    purposeEl.textContent = gl.purpose || "";
+
+    // PROLOGUE 3-step live flow
+    if (this.currentScreen === "PROLOGUE") {
+      if (this.guidedCheckPassed) {
+        badgeEl.textContent = "PROLOGUE COMPLETE ✓";
+        cueEl.textContent = "Great job! Click [ENTER ACT I: THE AQUEDUCT GATE →] below to meet Lyra!";
+        detailEl.textContent = "Every quadrilateral's interior angles sum to 360°, but only constraints stop the stone from warping.";
+        checkArea.classList.add("hidden");
+        return;
+      }
+      if (this.prologueUnlocked) {
+        badgeEl.textContent = gl.check.badge;
+        cueEl.textContent = gl.check.question;
+        detailEl.textContent = "Tip: You can still drag corners on the canvas above while answering!";
+        this._renderInlineLabCheck(gl.check, checkArea, optsEl, fbEl, () => {
+          this.guidedCheckPassed = true;
+          const cta = document.getElementById("btn-enter-act1");
+          document.getElementById("prologue-progress-note").classList.add("hidden");
+          cta.classList.remove("hidden");
+          cta.classList.add("pulse-cta");
+          this._syncGuidedLabBar();
+        });
+        return;
+      }
+      checkArea.classList.add("hidden");
+      const stepObj = this.prologueDraggedHandles.size === 0 ? gl.step1 : gl.step2;
+      badgeEl.textContent = stepObj.badge;
+      cueEl.textContent = stepObj.cue;
+      detailEl.textContent = stepObj.detail;
+      return;
+    }
+
+    // ACTS I – V-B 4-step live flow
+    const stage = this.config.stages[this.currentScreen];
+    if (!stage) return;
+
+    const reqMet =
+      this.solver.state === stage.targetState &&
+      (!stage.requiredSwitches.includes("showDiagonals") || this.switches.showDiagonals);
+
+    if (this.calibrationMode) {
+      checkArea.classList.add("hidden");
+      badgeEl.textContent = "CALIBRATION ACTIVE";
+      cueEl.textContent = "Use the Right Dock to enter the missing dimensions and click [VERIFY BLUEPRINT].";
+      detailEl.textContent = "Once verified, your Sigil will mint and lead directly into the next story scene!";
+      return;
+    }
+
+    if (!reqMet) {
+      checkArea.classList.add("hidden");
+      badgeEl.textContent = gl.step1.badge;
+      cueEl.textContent = gl.step1.cue;
+      detailEl.textContent = gl.step1.detail;
+    } else if (!this.invariantsObserved) {
+      checkArea.classList.add("hidden");
+      badgeEl.textContent = gl.step2.badge;
+      cueEl.textContent = gl.step2.cue;
+      detailEl.textContent = gl.step2.detail;
+    } else if (!this.guidedCheckPassed) {
+      badgeEl.textContent = gl.check.badge;
+      cueEl.textContent = gl.check.question;
+      detailEl.textContent = "Test it live! Drag any corner above to verify the theorem with your own eyes.";
+      this._renderInlineLabCheck(gl.check, checkArea, optsEl, fbEl, () => {
+        this.guidedCheckPassed = true;
+        this._renderInvariantsChecklist();
+        this._syncGuidedLabBar();
+      });
+    } else {
+      checkArea.classList.add("hidden");
+      badgeEl.textContent = gl.step4.badge;
+      cueEl.textContent = gl.step4.cue;
+      detailEl.textContent = gl.step4.detail;
+    }
+  }
+
+  _renderInlineLabCheck(chk, checkArea, optsEl, fbEl, onPass) {
+    checkArea.classList.remove("hidden");
+    // Avoid rebuilding buttons if already rendered for the exact same question
+    if (optsEl.dataset.renderedQuestion === chk.question) return;
+    optsEl.dataset.renderedQuestion = chk.question;
+    optsEl.innerHTML = "";
+    fbEl.className = "glb-check-feedback hidden";
+    fbEl.textContent = "";
+
+    const letters = ["A", "B", "C"];
+    chk.options.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "glb-opt-btn";
+      btn.innerHTML = `<span class="glb-opt-key">${letters[idx]}</span><span>${optText}</span>`;
+      btn.addEventListener("click", () => {
+        if (idx === chk.correctIndex) {
+          this.audio.playSuccess();
+          optsEl.querySelectorAll(".glb-opt-btn").forEach((b) => (b.disabled = true));
+          btn.classList.add("correct");
+          fbEl.className = "glb-check-feedback success";
+          fbEl.textContent = chk.explanation;
+          setTimeout(() => {
+            optsEl.dataset.renderedQuestion = "";
+            if (typeof onPass === "function") onPass();
+          }, 950);
+        } else {
+          this.audio.playError();
+          btn.classList.add("wrong");
+          fbEl.className = "glb-check-feedback error";
+          fbEl.textContent = "Not quite — drag the vertices above and check the live numbers in the Inspector!";
+        }
+      });
+      optsEl.appendChild(btn);
+    });
   }
 
   enterCalibrationMode() {
@@ -754,6 +1165,7 @@ window.Quadra.GameApp = class GameApp {
     this.calibrationMode = true;
     this.draggingVertex = null;
     this.hoveredVertex = null;
+    this.setPartLockMode("none", false);
 
     // Ensure diagonals are visible for stages that reference E/AC/BD
     if (stage.requiredSwitches.includes("showDiagonals") || stage.targetState === "KITE") {
@@ -762,6 +1174,9 @@ window.Quadra.GameApp = class GameApp {
 
     this.solver.setExactPreset(stage.targetState, stage.calibration.meshPreset);
     this._renderSwitches();
+    const vpToolbar = document.getElementById("viewport-toolbar");
+    if (vpToolbar) vpToolbar.classList.add("hidden");
+    this._syncGuidedLabBar();
 
     document.getElementById("inspector-discovery").classList.add("hidden");
     document.getElementById("inspector-calibration").classList.remove("hidden");
@@ -802,6 +1217,9 @@ window.Quadra.GameApp = class GameApp {
     this.calibrationMode = false;
     this._showDiscoveryDock();
     this._renderSwitches();
+    const vpToolbar = document.getElementById("viewport-toolbar");
+    if (vpToolbar) vpToolbar.classList.remove("hidden");
+    this._syncGuidedLabBar();
     const stage = this.config.stages[this.currentScreen];
     if (stage) this.typeDialogue("hud-dialogue-text", stage.discoveryDialogue);
   }
@@ -923,40 +1341,37 @@ window.Quadra.GameApp = class GameApp {
       }
     `;
 
-    const diagSection = document.getElementById("section-diagonals");
-    if (this.switches.showDiagonals || st === "KITE") {
-      diagSection.classList.remove("hidden");
-      const diagEqGold = st === "RECTANGLE" || st === "SQUARE";
-      const bisectGold = st === "PARALLELOGRAM" || st === "RECTANGLE" || st === "RHOMBUS" || st === "SQUARE";
-      const perpGold = st === "RHOMBUS" || st === "SQUARE" || st === "KITE";
+    // Diagonals table (visibility controlled cleanly by .lens-panel.active)
+    const diagEqGold = st === "RECTANGLE" || st === "SQUARE";
+    const bisectGold = st === "PARALLELOGRAM" || st === "RECTANGLE" || st === "RHOMBUS" || st === "SQUARE";
+    const perpGold = st === "RHOMBUS" || st === "SQUARE" || st === "KITE";
 
-      document.getElementById("table-diagonals").innerHTML = `
-        <div class="metric-row ${diagEqGold ? "invariant-gold" : ""}"><span class="metric-k">AC</span><span class="metric-v">${d.AC.toFixed(1)}</span></div>
-        <div class="metric-row ${diagEqGold ? "invariant-gold" : ""}"><span class="metric-k">BD</span><span class="metric-v">${d.BD.toFixed(1)}</span></div>
-        <div class="metric-row ${bisectGold ? "invariant-gold" : ""}"><span class="metric-k">AE / EC</span><span class="metric-v">${d.AE.toFixed(1)} / ${d.EC.toFixed(1)}</span></div>
-        <div class="metric-row ${bisectGold || st === "KITE" ? "invariant-gold" : ""}"><span class="metric-k">BE / ED</span><span class="metric-v">${d.BE.toFixed(1)} / ${d.ED.toFixed(1)}</span></div>
-        <div class="metric-row full ${perpGold ? "invariant-gold" : ""}"><span class="metric-k">m∠AEB (Center)</span><span class="metric-v">${a.AEB.toFixed(1)}°${perpGold ? '<span class="inv-badge">90° PERP</span>' : ""}</span></div>
-        ${
-          st === "RHOMBUS" || st === "SQUARE"
-            ? `<div class="metric-row full invariant-gold"><span class="metric-k">∠BAC / ∠CAD</span><span class="metric-v">${a.BAC.toFixed(1)}° / ${a.CAD.toFixed(1)}°<span class="inv-badge">BISECTED</span></span></div>`
-            : ""
-        }
-      `;
-    } else {
-      diagSection.classList.add("hidden");
-    }
+    document.getElementById("table-diagonals").innerHTML = `
+      <div class="metric-row ${diagEqGold ? "invariant-gold" : ""}"><span class="metric-k">AC</span><span class="metric-v">${d.AC.toFixed(1)}</span></div>
+      <div class="metric-row ${diagEqGold ? "invariant-gold" : ""}"><span class="metric-k">BD</span><span class="metric-v">${d.BD.toFixed(1)}</span></div>
+      <div class="metric-row ${bisectGold ? "invariant-gold" : ""}"><span class="metric-k">AE / EC</span><span class="metric-v">${d.AE.toFixed(1)} / ${d.EC.toFixed(1)}</span></div>
+      <div class="metric-row ${bisectGold || st === "KITE" ? "invariant-gold" : ""}"><span class="metric-k">BE / ED</span><span class="metric-v">${d.BE.toFixed(1)} / ${d.ED.toFixed(1)}</span></div>
+      <div class="metric-row full ${perpGold ? "invariant-gold" : ""}"><span class="metric-k">m∠AEB (Center)</span><span class="metric-v">${a.AEB.toFixed(1)}°${perpGold ? '<span class="inv-badge">90° PERP</span>' : ""}</span></div>
+      ${
+        st === "RHOMBUS" || st === "SQUARE"
+          ? `<div class="metric-row full invariant-gold"><span class="metric-k">∠BAC / ∠CAD</span><span class="metric-v">${a.BAC.toFixed(1)}° / ${a.CAD.toFixed(1)}°<span class="inv-badge">BISECTED</span></span></div>`
+          : ""
+      }
+    `;
 
-    // Midsegment section for Trapezoid / Isosceles Trapezoid
-    const midSec = document.getElementById("section-midsegment");
+    // Midsegment table (visibility controlled cleanly by .lens-panel.active)
     if (st === "TRAPEZOID" || st === "ISO_TRAPEZOID") {
-      midSec.classList.remove("hidden");
       const avg = (s.AB + s.CD) / 2;
       document.getElementById("table-midsegment").innerHTML = `
+        <div class="metric-row full invariant-gold"><span class="metric-k">Bottom Base AB</span><span class="metric-v">${s.AB.toFixed(1)} u</span></div>
+        <div class="metric-row full invariant-gold"><span class="metric-k">Top Base DC</span><span class="metric-v">${s.CD.toFixed(1)} u</span></div>
         <div class="metric-row full invariant-gold"><span class="metric-k">Midsegment MN</span><span class="metric-v">${metrics.midsegment.MN.toFixed(1)} u<span class="inv-badge">INVARIANT</span></span></div>
         <div class="metric-row full"><span class="metric-k">(AB + DC) / 2</span><span class="metric-v">(${s.AB.toFixed(1)} + ${s.CD.toFixed(1)}) / 2 = ${avg.toFixed(1)}</span></div>
       `;
     } else {
-      midSec.classList.add("hidden");
+      document.getElementById("table-midsegment").innerHTML = `
+        <div class="metric-row full"><span class="metric-k">STATUS</span><span class="metric-v">Lock 1 Pair Parallel first</span></div>
+      `;
     }
   }
 
@@ -1072,7 +1487,7 @@ window.Quadra.GameApp = class GameApp {
       btn.addEventListener("click", () => {
         this.audio.playClick(600);
         this.closeChapterModal();
-        this.goToState(ch.id);
+        this.playChapterFlow(ch.id);
       });
       grid.appendChild(btn);
     }
@@ -1131,7 +1546,162 @@ window.Quadra.GameApp = class GameApp {
     }
   }
 
+  _inferHighlightFromInvariant(invId) {
+    if (!invId) return "sides";
+    const id = invId.toLowerCase();
+    if (id.includes("midsegment")) return "midsegment";
+    if (id.includes("diag") || id.includes("perp") || id.includes("bisect")) return "diagonals";
+    if (id.includes("angle") || id.includes("corner") || id.includes("right")) return "angles";
+    return "sides";
+  }
+
+  _syncAvailableInspectorLenses(stateId) {
+    const isTrap = stateId === "STAGE_5A_ISO_TRAPEZOID";
+    const isSandbox = stateId === "SANDBOX";
+
+    const btnDiag = document.getElementById("lens-btn-diagonals");
+    const btnMid = document.getElementById("lens-btn-midsegment");
+    const btnInv = document.getElementById("lens-btn-invariants");
+
+    if (btnDiag) btnDiag.classList.toggle("hidden", isTrap);
+    if (btnMid) btnMid.classList.toggle("hidden", !isTrap && !isSandbox);
+    if (btnInv) btnInv.classList.toggle("hidden", isSandbox);
+
+    // Choose most helpful default Lens per Act so the student sees the key feature immediately!
+    const defaultLensMap = {
+      STAGE_1_PARALLELOGRAM: "sides",
+      STAGE_2_RECTANGLE: "angles",
+      STAGE_3_RHOMBUS: "sides",
+      STAGE_4_SQUARE: "angles",
+      STAGE_5A_ISO_TRAPEZOID: "midsegment",
+      STAGE_5B_KITE: "diagonals",
+      SANDBOX: "sides"
+    };
+    this.setInspectorLens(defaultLensMap[stateId] || "sides");
+  }
+
+  setInspectorLens(lens) {
+    this.activeInspectorLens = lens;
+    if (lens === "invariants") {
+      // Default to sides until user clicks a specific invariant card
+      this.activeCanvasHighlight = "sides";
+    } else {
+      this.activeCanvasHighlight = lens;
+    }
+
+    // Activate matching tab button & show ONLY that panel!
+    document.querySelectorAll("#inspector-lens-tabs .lens-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.lens === lens);
+    });
+    document.querySelectorAll("#inspector-discovery .lens-panel").forEach((p) => {
+      p.classList.toggle("active", p.dataset.lensPanel === lens);
+    });
+
+    // Update live focus description banner
+    const banner = document.getElementById("inspector-lens-banner");
+    const labels = {
+      sides: "Highlighting <strong>ALL 4 SIDES</strong> in gold on the canvas — drag any vertex!",
+      angles: "Highlighting <strong>INTERIOR ANGLES (∠A–∠D)</strong> live on the canvas!",
+      diagonals: "Highlighting <strong>DIAGONALS (AC, BD) &amp; CENTER E</strong> live on the canvas!",
+      midsegment: "Highlighting <strong>BASES (AB, DC) &amp; MIDSEGMENT MN</strong> live on the canvas!",
+      invariants: "Click any <strong>LOCKED INVARIANT</strong> below to spotlight it live on the canvas!"
+    };
+    if (banner) banner.innerHTML = labels[lens] || "";
+  }
+
+  setPartLockMode(mode, announce = false) {
+    const applied = this.solver.setPartLockMode(mode);
+    const btnSides = document.getElementById("btn-lock-sides");
+    const btnAngles = document.getElementById("btn-lock-angles");
+
+    if (btnSides) {
+      const on = applied === "sides";
+      btnSides.classList.toggle("active-sides", on);
+      btnSides.setAttribute("aria-pressed", on ? "true" : "false");
+      const lbl = btnSides.querySelector(".vp-lock-label");
+      if (lbl) lbl.textContent = on ? "SIDES LOCKED" : "LOCK SIDES";
+    }
+    if (btnAngles) {
+      const on = applied === "angles";
+      btnAngles.classList.toggle("active-angles", on);
+      btnAngles.setAttribute("aria-pressed", on ? "true" : "false");
+      const lbl = btnAngles.querySelector(".vp-lock-label");
+      if (lbl) lbl.textContent = on ? "ANGLES LOCKED" : "LOCK ANGLES";
+    }
+
+    if (announce) {
+      this.audio.playSwitch(applied !== "none");
+      if (applied === "sides") {
+        this.cadRenderer.spawnBurst({ x: 0, y: 0 }, this.config.theme.gold, 14);
+        const st = this.solver.state;
+        const isRigid = st === "RECTANGLE" || st === "SQUARE" || st === "TRAPEZOID" || st === "ISO_TRAPEZOID";
+        this.typeDialogue(
+          "hud-dialogue-text",
+          isRigid
+            ? "Sides locked! All 4 side lengths are frozen—since this shape's sides uniquely fix its angles, dragging rotates the rigid frame."
+            : "Sides locked! All 4 side lengths are now frozen—drag any corner to adjust ONLY the interior angles."
+        );
+      } else if (applied === "angles") {
+        this.cadRenderer.spawnBurst({ x: 0, y: 0 }, this.config.theme.cyan, 14);
+        const st = this.solver.state;
+        const indep = st === "PARALLELOGRAM" || st === "RECTANGLE";
+        this.typeDialogue(
+          "hud-dialogue-text",
+          indep
+            ? "Angles locked! All 4 interior angles are now frozen—drag corners B or D to stretch one pair of sides at a time."
+            : "Angles locked! All 4 interior angles are now frozen—drag any corner to scale ONLY the side lengths."
+        );
+      } else {
+        this.typeDialogue("hud-dialogue-text", "Part locks released. All unlocked sides and angles move freely again.");
+      }
+    }
+  }
+
+  _bindVictoryCompositeFX() {
+    const root = document.getElementById("screen-victory");
+    if (!root) return;
+    const widgets = Array.from(root.querySelectorAll(".ui-composite"));
+    widgets.forEach((w) => {
+      w.addEventListener("mouseenter", () => this.audio.playSnap());
+      w.addEventListener("click", () => {
+        w.classList.remove("is-clicked");
+        void w.offsetWidth;
+        w.classList.add("is-clicked");
+        setTimeout(() => w.classList.remove("is-clicked"), 450);
+      });
+    });
+    root.addEventListener("pointermove", (e) => {
+      if (this.currentScreen !== "VICTORY") return;
+      for (const el of widgets) {
+        const rect = el.getBoundingClientRect();
+        const radius = Number(el.dataset.proxRadius) || 190;
+        const nx = Math.max(rect.left, Math.min(e.clientX, rect.right));
+        const ny = Math.max(rect.top, Math.min(e.clientY, rect.bottom));
+        const prox = Math.max(0, 1 - Math.hypot(e.clientX - nx, e.clientY - ny) / radius);
+        el.style.setProperty("--prox", prox.toFixed(3));
+        const mx = rect.width > 0 ? ((e.clientX - rect.left) / rect.width) * 100 : 50;
+        const my = rect.height > 0 ? ((e.clientY - rect.top) / rect.height) * 100 : 50;
+        el.style.setProperty("--mx", `${Math.max(-20, Math.min(120, mx)).toFixed(1)}%`);
+        el.style.setProperty("--my", `${Math.max(-20, Math.min(120, my)).toFixed(1)}%`);
+        el.classList.toggle("is-near", prox > 0.12);
+      }
+    });
+  }
+
   _renderVictoryTelemetry() {
+    // Populate Apprentice Certificate Identity Strip
+    const strip = document.getElementById("victory-student-strip");
+    if (strip && this.registry) {
+      const sess = this.registry.getActiveSession();
+      if (sess && sess.studentRecord) {
+        const s = sess.studentRecord;
+        strip.innerHTML = sess.isDemo
+          ? `<span class="vc-badge demo">DEMO APPRENTICE</span><strong>${s.fullName}</strong><span>&middot;</span><span>${s.section}</span>`
+          : `<span class="vc-badge">CERTIFIED APPRENTICE</span><strong>${s.fullName}</strong><span>&middot;</span><span>ID: ${s.studentId}</span><span>&middot;</span><span>${s.section}</span><span>&middot;</span><span>CLASS: ${s.classCode}</span>`;
+      } else {
+        strip.innerHTML = `<span class="vc-badge">GUILD APPRENTICE</span><strong>Ren &mdash; Master of Quadra</strong>`;
+      }
+    }
     const score = (m) => Math.max(60, 100 - m * 8);
     const pillars = [
       { label: "Parallelogram Invariants (G9-Q2-MG-06)", val: score(this.mistakes.parallelogram) },
@@ -1159,6 +1729,43 @@ window.Quadra.GameApp = class GameApp {
     const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
     const secs = String(elapsedSec % 60).padStart(2, "0");
     document.getElementById("stat-time").textContent = `${mins}:${secs}`;
+
+    this._syncStudentProgressToStore(true, avg, elapsedSec);
+  }
+
+  _syncHudStudentBadge(session) {
+    const badge = document.getElementById("hud-student-badge");
+    if (!badge) return;
+    if (!session || !session.studentRecord) {
+      badge.classList.add("hidden");
+      return;
+    }
+    badge.classList.remove("hidden");
+    badge.classList.toggle("is-demo", !!session.isDemo);
+    if (session.isDemo) {
+      badge.textContent = "⚡ DEMO STUDENT";
+      badge.title = "Running in Demo Student Bypass Mode";
+    } else {
+      const s = session.studentRecord;
+      badge.textContent = `${s.fullName} · ${s.studentId}`;
+      badge.title = `${s.fullName} (${s.studentId}) | ${s.section} | Class Code: ${s.classCode}`;
+    }
+  }
+
+  _syncStudentProgressToStore(completed = false, avgMastery = null, elapsedSec = null) {
+    if (!this.registry) return;
+    const sec =
+      typeof elapsedSec === "number"
+        ? elapsedSec
+        : this.startTimeMs
+          ? Math.max(0, Math.round((Date.now() - this.startTimeMs) / 1000))
+          : 0;
+    this.registry.updateActiveStudentTelemetry({
+      completedStages: Array.from(this.completedStages),
+      overallMastery: avgMastery,
+      timeSpentSec: sec,
+      completed
+    });
   }
 
   // ==================== 60 FPS MASTER LOOP ====================
@@ -1170,6 +1777,14 @@ window.Quadra.GameApp = class GameApp {
 
     if (this.currentScreen === "TITLE") {
       this.titleRenderer.renderTitleDemo(tSec);
+    } else if (this.currentScreen === "INTRO_CUTSCENE") {
+      if (this.cutscene) this.cutscene.renderVfx(ts);
+    } else if (
+      this.currentScreen === "STUDENT_REGISTRATION" ||
+      this.currentScreen === "ADMIN_PORTAL" ||
+      this.currentScreen === "LESSON_BRIEFING"
+    ) {
+      // Static portal / briefing screens — pause heavy 2D CAD canvas rendering
     } else if (this.currentScreen === "FINALE_NODE_TREE") {
       this.nodeGraph.renderFrame(tSec);
     } else if (this.currentScreen === "VICTORY") {
@@ -1182,20 +1797,26 @@ window.Quadra.GameApp = class GameApp {
         document.getElementById("prologue-progress-note").textContent =
           `Testing instability… ${pct}% (Handles tested: ${this.prologueDraggedHandles.size}/2)`;
 
-        if (this.prologueDragSeconds >= 3.0 || this.prologueDraggedHandles.size >= 2) {
+        if (this.prologueDragSeconds >= 2.2 || this.prologueDraggedHandles.size >= 2) {
           this.prologueUnlocked = true;
           this.audio.playInvariantLock();
-          document.getElementById("prologue-progress-note").classList.add("hidden");
-          const cta = document.getElementById("btn-enter-act1");
-          cta.classList.remove("hidden");
-          cta.classList.add("pulse-cta");
+          document.getElementById("prologue-progress-note").textContent =
+            "360° invariant observed! Answer the quick check above to unlock Act I.";
           this.typeDialogue("hud-dialogue-text", this.config.stages.PROLOGUE.completeDialogue);
+          this._syncGuidedLabBar();
+        } else if (this.prologueDraggedHandles.size === 1) {
+          this._syncGuidedLabBar();
         }
       }
 
       this.solver.stepInterpolation(!!this.draggingVertex);
       const metrics = this.solver.computeMetrics(true);
       const stage = this.config.stages[this.currentScreen];
+
+      const activeLens =
+        this.currentScreen === "PROLOGUE"
+          ? (this.prologueLens === "none" ? null : this.prologueLens)
+          : this.activeCanvasHighlight;
 
       this.cadRenderer.renderWorkstation({
         solver: this.solver,
@@ -1205,7 +1826,9 @@ window.Quadra.GameApp = class GameApp {
         draggingVertex: this.draggingVertex,
         calibrationMode: this.calibrationMode,
         calibrationConfig: stage ? stage.calibration : null,
-        snapGrid: this.snapGrid
+        snapGrid: this.snapGrid,
+        activeLens,
+        partLockMode: this.solver.partLockMode
       });
 
       this._updateLiveInspector(metrics);

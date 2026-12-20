@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 42">
+  <defs>
+    <linearGradient id="st1Gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBE0"/>
+      <stop offset="32%" stop-color="#FAD477"/>
+      <stop offset="62%" stop-color="#C8913A"/>
+      <stop offset="100%" stop-color="#FFE69B"/>
+    </linearGradient>
+    <linearGradient id="st1Ivory" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E5DEC9"/>
+      <stop offset="100%" stop-color="#B5A98C"/>
+    </linearGradient>
+    <filter id="st1Emb" x="-5%" y="-20%" width="110%" height="145%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.2" flood-color="#070401" flood-opacity="0.95"/>
+    </filter>
+  </defs>
+  <g filter="url(#st1Emb)">
+    <text x="6" y="27.5" font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14.5" font-weight="800" letter-spacing="2.4"
+          fill="url(#st1Gold)" stroke="#38220B" stroke-width="0.95" paint-order="stroke">SCENE I / V</text>
+    <polygon points="122,22 127,17 132,22 127,27" fill="#F6C95E" stroke="#3B2510" stroke-width="0.9"/>
+    <text x="142" y="27.5" font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="13.5" font-weight="700" letter-spacing="2"
+          fill="url(#st1Ivory)" stroke="#1B2530" stroke-width="0.9" paint-order="stroke">QUADRA CITY · THE GOLDEN AGE</text>
+  </g>
+</svg>

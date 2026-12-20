@@ -30,8 +30,8 @@
         <!-- Quote & Ornate Geometric Divider -->
         <div class="title-quote-block">
           <p class="title-quote" id="title-quote-text">
-            “Every arch, truss, and keystone in Quadra rests upon four vertices.<br />
-            Break the constraint, and the stone forgets its shape.”
+            &ldquo;Every arch, truss, and keystone in Quadra rests upon four vertices.<br />
+            Break the constraint, and the stone forgets its shape.&rdquo;
           </p>
           <div class="title-divider" aria-hidden="true">
             <span class="div-line"></span>
@@ -61,7 +61,6 @@
               </defs>
               <polygon class="hex-bg-poly" points="30,3 330,3 356,36 330,69 30,69 4,36" fill="url(#hexDarkFill)" stroke="url(#goldPlayGrad)" stroke-width="3.2" />
               <polygon class="hex-inner-poly" points="35,10 325,10 346,36 325,62 35,62 14,36" fill="none" stroke="rgba(246, 201, 94, 0.65)" stroke-width="1.2" />
-              <!-- Left & Right Diamond Jewels -->
               <polygon class="hex-gem" points="24,29 31,36 24,43 17,36" fill="rgba(255, 224, 130, 0.25)" stroke="#FFE79A" stroke-width="1.4" />
               <polygon class="hex-gem" points="336,29 343,36 336,43 329,36" fill="rgba(255, 224, 130, 0.25)" stroke="#FFE79A" stroke-width="1.4" />
             </svg>
@@ -86,11 +85,905 @@
             <span class="hex-sheen" aria-hidden="true"></span>
             <span class="hex-label" id="title-settings-label">SETTINGS</span>
           </button>
+
+          <button id="btn-open-admin" class="quadra-hex-btn hex-admin" type="button">
+            <svg class="hex-frame-svg" viewBox="0 0 360 72" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldAdminGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#7DD3FC" />
+                  <stop offset="35%" stop-color="#D8B979" />
+                  <stop offset="68%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#F6C95E" />
+                </linearGradient>
+              </defs>
+              <polygon class="hex-bg-poly" points="30,3 330,3 356,36 330,69 30,69 4,36" fill="url(#hexDarkFill)" stroke="url(#goldAdminGrad)" stroke-width="2.5" />
+              <polygon class="hex-inner-poly" points="35,10 325,10 346,36 325,62 35,62 14,36" fill="none" stroke="rgba(56, 189, 248, 0.42)" stroke-width="1.1" />
+              <polygon class="hex-gem" points="24,30 30,36 24,42 18,36" fill="rgba(56, 189, 248, 0.26)" stroke="#7DD3FC" stroke-width="1.3" />
+              <polygon class="hex-gem" points="336,30 342,36 336,42 330,36" fill="rgba(56, 189, 248, 0.26)" stroke="#7DD3FC" stroke-width="1.3" />
+            </svg>
+            <span class="hex-sheen" aria-hidden="true"></span>
+            <span class="hex-label" id="title-admin-label">TEACHER / ADMIN</span>
+          </button>
         </div>
       </div>
 
       <!-- Subtle Fullscreen Toggle on Title Screen -->
-      <button id="btn-title-fullscreen" class="title-fs-btn" type="button" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
+      <button id="btn-title-fullscreen" class="title-fs-btn" type="button" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">&#9974;</button>
+    </section>
+
+    <!-- ==================== SCREEN 1.5: INTRO CUTSCENE ==================== -->
+    <section id="screen-cutscene" class="screen" aria-label="Intro Cutscene">
+      <div id="cutscene-stage" class="cutscene-stage">
+        <!-- Dual Crossfade Backdrop Layers -->
+        <div id="cutscene-bg-a" class="cutscene-bg-layer"></div>
+        <div id="cutscene-bg-b" class="cutscene-bg-layer"></div>
+
+        <!-- Dynamic Dimming & Shockwave/Hologram Flash Overlays -->
+        <div id="cutscene-dim-overlay" class="cutscene-dim-overlay" aria-hidden="true"></div>
+        <div id="cutscene-vignette" class="cutscene-vignette" aria-hidden="true"></div>
+        <div id="cutscene-flash-overlay" class="cutscene-flash-overlay" aria-hidden="true"></div>
+
+        <!-- 60 FPS Procedural Atmospheric Canvas VFX -->
+        <canvas id="cutscene-vfx-canvas"></canvas>
+
+        <!-- Cinematic Top Bar: Composite Multi-Layer Steampunk HUD -->
+        <header class="cutscene-topbar">
+          <!-- Composite Widget 1: Scene Banner -->
+          <div class="ui-composite cutscene-meta-pill" data-prox-radius="200">
+            <div class="ui-layer-frame" aria-hidden="true">
+              <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+              <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+              <img class="ui-frame-img" src="assets/ui/frames/scene-banner-frame.svg" alt="" draggable="false" />
+            </div>
+            <div class="ui-layer-font cutscene-banner-content">
+              <img
+                id="cutscene-scene-title-img"
+                class="scene-title-font-img"
+                src="assets/ui/fonts/scene-title-01.svg"
+                alt="Scene I / V - Quadra City: The Golden Age"
+                draggable="false"
+              />
+              <div id="cutscene-scene-pips" class="cutscene-pips" aria-hidden="true"></div>
+            </div>
+            <div class="ui-layer-fx" aria-hidden="true">
+              <span class="ui-prox-glow"></span>
+              <span class="ui-sheen"></span>
+            </div>
+          </div>
+
+          <div class="cutscene-top-controls">
+            <!-- Composite Widget 2: Audio Medallion -->
+            <button id="btn-cutscene-audio" class="ui-composite cutscene-medallion-btn" data-prox-radius="165" type="button" title="Toggle Audio" aria-label="Toggle Audio">
+              <span class="ui-layer-frame" aria-hidden="true">
+                <img class="ui-gear gear-corner" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-frame-img" src="assets/ui/frames/icon-medallion-frame.svg" alt="" draggable="false" />
+              </span>
+              <span class="ui-layer-font">
+                <img id="cutscene-audio-icon" class="medallion-icon-img" src="assets/ui/fonts/icon-audio-on.svg" alt="Audio On" draggable="false" />
+              </span>
+              <span class="ui-layer-fx" aria-hidden="true">
+                <span class="ui-prox-glow"></span>
+                <span class="ui-sheen"></span>
+                <span class="ui-click-ring"></span>
+              </span>
+            </button>
+
+            <!-- Composite Widget 3: Fullscreen Medallion -->
+            <button id="btn-cutscene-fullscreen" class="ui-composite cutscene-medallion-btn" data-prox-radius="165" type="button" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
+              <span class="ui-layer-frame" aria-hidden="true">
+                <img class="ui-gear gear-corner" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-frame-img" src="assets/ui/frames/icon-medallion-frame.svg" alt="" draggable="false" />
+              </span>
+              <span class="ui-layer-font">
+                <img id="cutscene-fs-icon" class="medallion-icon-img" src="assets/ui/fonts/icon-fullscreen-enter.svg" alt="Fullscreen" draggable="false" />
+              </span>
+              <span class="ui-layer-fx" aria-hidden="true">
+                <span class="ui-prox-glow"></span>
+                <span class="ui-sheen"></span>
+                <span class="ui-click-ring"></span>
+              </span>
+            </button>
+
+            <!-- Composite Widget 4: Ornate Top-Right SKIP Plaque -->
+            <button id="btn-cutscene-skip" class="ui-composite cutscene-skip-btn" data-prox-radius="200" type="button" title="Skip Intro Cutscene" aria-label="Skip Intro Cutscene">
+              <span class="ui-layer-frame" aria-hidden="true">
+                <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-frame-img" src="assets/ui/frames/skip-plaque-frame.svg" alt="" draggable="false" />
+              </span>
+              <span class="ui-layer-font">
+                <img class="skip-font-img" src="assets/ui/fonts/font-skip.svg" alt="SKIP" draggable="false" />
+              </span>
+              <span class="ui-layer-fx" aria-hidden="true">
+                <span class="ui-prox-glow"></span>
+                <span class="ui-sheen"></span>
+                <span class="ui-click-ring"></span>
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Bottom Dialogue Anchor -->
+        <div class="cutscene-dialogue-anchor">
+          <!-- Mode A: Narrator Cinematic Steampunk Plaque (Scenes 1-4) -->
+          <div id="cutscene-narrator-box" class="cutscene-narrator-box guild-panel-box hidden" data-tone="warm">
+            <div class="narrator-corner tl" aria-hidden="true"></div>
+            <div class="narrator-corner tr" aria-hidden="true"></div>
+            <div class="narrator-corner bl" aria-hidden="true"></div>
+            <div class="narrator-corner br" aria-hidden="true"></div>
+
+            <div class="narrator-header">
+              <span class="narrator-diamond" aria-hidden="true">&#10070;</span>
+              <span id="cutscene-narrator-speaker" class="narrator-speaker">NARRATOR</span>
+              <span class="narrator-header-line" aria-hidden="true"></span>
+            </div>
+
+            <p id="cutscene-narrator-text" class="narrator-text"></p>
+
+            <div class="narrator-footer">
+              <button id="cutscene-narrator-prompt" class="ui-composite cutscene-enter-plaque" data-prox-radius="210" type="button" aria-label="Press Enter to continue">
+                <span class="ui-layer-frame" aria-hidden="true">
+                  <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                  <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                  <img class="ui-frame-img" src="assets/ui/frames/enter-plaque-frame.svg" alt="" draggable="false" />
+                </span>
+                <span class="ui-layer-font">
+                  <img id="cutscene-narrator-enter-img" class="enter-font-img" src="assets/ui/fonts/font-press-enter.svg" alt="PRESS ENTER" draggable="false" />
+                </span>
+                <span class="ui-layer-fx" aria-hidden="true">
+                  <span class="ui-prox-glow"></span>
+                  <span class="ui-sheen"></span>
+                  <span class="ui-click-ring"></span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode B: Character Official Dialogue PNG Frame (Scene 5 - Master Vero) -->
+          <div id="cutscene-character-box" class="cutscene-character-box hidden">
+            <img
+              id="cutscene-character-frame"
+              class="cutscene-character-frame"
+              src="Story/Characters/Master Vero/Master Vero - Dialogue.png"
+              alt="Master Vero Dialogue Frame"
+              draggable="false"
+            />
+            <div id="cutscene-character-text-wrap" class="cutscene-character-text-wrap">
+              <p id="cutscene-character-text" class="character-dialogue-text"></p>
+              <div class="character-dialogue-footer">
+                <button id="cutscene-character-prompt" class="ui-composite cutscene-enter-plaque enter-plaque-compact" data-prox-radius="210" type="button" aria-label="Press Enter to continue">
+                  <span class="ui-layer-frame" aria-hidden="true">
+                    <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-frame-img" src="assets/ui/frames/enter-plaque-frame.svg" alt="" draggable="false" />
+                  </span>
+                  <span class="ui-layer-font">
+                    <img id="cutscene-character-enter-img" class="enter-font-img" src="assets/ui/fonts/font-press-enter-continue.svg" alt="PRESS ENTER TO CONTINUE" draggable="false" />
+                  </span>
+                  <span class="ui-layer-fx" aria-hidden="true">
+                    <span class="ui-prox-glow"></span>
+                    <span class="ui-sheen"></span>
+                    <span class="ui-click-ring"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 1.8: STUDENT CREDENTIAL & CLASS REGISTRATION ==================== -->
+    <section id="screen-registration" class="screen" aria-label="Guild Apprentice Registration">
+      <div class="reg-bg-layer" aria-hidden="true">
+        <img class="reg-bg-img" src="assets/cutscene/scene5-guild-terminal.jpg" alt="" draggable="false" />
+        <div class="reg-bg-overlay"></div>
+        <div class="reg-grid-overlay"></div>
+      </div>
+
+      <header class="portal-topbar">
+        <div class="portal-brand">
+          <div class="portal-crest-wrap" aria-hidden="true">
+            <img class="portal-crest-img" src="assets/ui/frames/guild-crest-emblem.svg" alt="" draggable="false" />
+          </div>
+          <div class="portal-title-stack">
+            <div class="portal-eyebrow">GUILD CREDENTIAL TERMINAL // STEP-BY-STEP ENROLLMENT</div>
+            <img class="portal-title-svg" src="assets/ui/fonts/title-registration.svg" alt="APPRENTICE REGISTRATION" draggable="false" />
+          </div>
+        </div>
+
+        <div class="portal-top-actions">
+          <!-- Composite 3-Layer DEMO STUDENT Bypass Plaque -->
+          <button id="btn-demo-student" class="ui-composite guild-btn-plaque plaque-md" data-prox-radius="190" type="button" title="Bypass registration as a Demo Student">
+            <span class="ui-layer-frame" aria-hidden="true">
+              <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+              <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+              <img class="ui-frame-img" src="assets/ui/frames/guild-btn-gold.svg" alt="" draggable="false" />
+            </span>
+            <span class="ui-layer-font">
+              <img class="plaque-font-img" src="assets/ui/fonts/font-demo-student.svg" alt="DEMO STUDENT" draggable="false" />
+            </span>
+            <span class="ui-layer-fx" aria-hidden="true">
+              <span class="ui-prox-glow"></span>
+              <span class="ui-sheen"></span>
+              <span class="ui-click-ring"></span>
+            </span>
+          </button>
+
+          <!-- Composite 3-Layer TITLE SCREEN Plaque -->
+          <button id="btn-reg-back-title" class="ui-composite guild-btn-plaque plaque-sm" data-prox-radius="180" type="button" title="Return to Title Screen">
+            <span class="ui-layer-frame" aria-hidden="true">
+              <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+              <img class="ui-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+            </span>
+            <span class="ui-layer-font">
+              <img class="plaque-font-img" src="assets/ui/fonts/font-title-screen.svg" alt="TITLE SCREEN" draggable="false" />
+            </span>
+            <span class="ui-layer-fx" aria-hidden="true">
+              <span class="ui-prox-glow"></span>
+              <span class="ui-sheen"></span>
+              <span class="ui-click-ring"></span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main class="reg-main">
+        <div class="reg-terminal-card guild-panel-box">
+          <div class="panel-corner tl" aria-hidden="true"></div>
+          <div class="panel-corner tr" aria-hidden="true"></div>
+          <div class="panel-corner bl" aria-hidden="true"></div>
+          <div class="panel-corner br" aria-hidden="true"></div>
+
+          <!-- Master Vero Briefing Banner -->
+          <div class="reg-briefing-bar">
+            <div class="reg-vero-badge">MASTER VERO</div>
+            <p class="reg-briefing-text">
+              &ldquo;Log your Apprentice identity, verify your class schedule and EDP code, then enter your instructor&rsquo;s unique Class Code to sync your Seal progress.&rdquo;
+            </p>
+          </div>
+
+          <!-- 3-Step Guided Wizard Stepper -->
+          <div class="reg-stepper" role="tablist" aria-label="Registration Steps">
+            <button type="button" class="reg-step-tab active" data-step="1" id="reg-tab-1">
+              <span class="step-num">01</span>
+              <span class="step-copy">
+                <strong>STUDENT IDENTITY</strong>
+                <small>Name, Student ID, Section</small>
+              </span>
+            </button>
+            <div class="reg-step-connector"></div>
+            <button type="button" class="reg-step-tab" data-step="2" id="reg-tab-2">
+              <span class="step-num">02</span>
+              <span class="step-copy">
+                <strong>CLASS DETAILS</strong>
+                <small>EDP Code, Schedule, Subject</small>
+              </span>
+            </button>
+            <div class="reg-step-connector"></div>
+            <button type="button" class="reg-step-tab" data-step="3" id="reg-tab-3">
+              <span class="step-num">03</span>
+              <span class="step-copy">
+                <strong>CLASS ACCESS CODE</strong>
+                <small>Teacher-Issued Code</small>
+              </span>
+            </button>
+          </div>
+
+          <form id="student-reg-form" class="reg-form" autocomplete="off" novalidate>
+            <!-- STEP 1: STUDENT IDENTIFICATION -->
+            <div id="reg-step-1" class="reg-step-panel active">
+              <div class="reg-panel-title">STEP 01 // STUDENT IDENTIFICATION DETAILS</div>
+              <div class="reg-grid-2">
+                <label class="guild-field">
+                  <span class="field-label">STUDENT ID <em class="req">*</em></span>
+                  <input id="reg-student-id" class="guild-input" type="text" placeholder="e.g. 2026-09142" required />
+                </label>
+
+                <label class="guild-field">
+                  <span class="field-label">GRADE LEVEL &amp; SECTION <em class="req">*</em></span>
+                  <input id="reg-section" class="guild-input" type="text" placeholder="e.g. Grade 9 - Archimedes" required />
+                </label>
+
+                <label class="guild-field reg-span-2">
+                  <span class="field-label">STUDENT FULL NAME <em class="req">*</em></span>
+                  <input id="reg-full-name" class="guild-input" type="text" placeholder="Last Name, First Name, Middle Initial" required />
+                </label>
+
+                <label class="guild-field reg-span-2">
+                  <span class="field-label">SCHOOL EMAIL / GUILD CONTACT <span class="opt">(OPTIONAL)</span></span>
+                  <input id="reg-email" class="guild-input" type="email" placeholder="e.g. juan.delacruz@school.edu.ph" />
+                </label>
+              </div>
+
+              <div class="reg-step-actions">
+                <button type="button" id="btn-demo-student-inline" class="demo-inline-link">
+                  Bypass registration as Demo Student
+                </button>
+                <button type="button" id="btn-reg-next-1" class="ui-composite guild-btn-plaque plaque-lg" data-prox-radius="200">
+                  <span class="ui-layer-frame" aria-hidden="true">
+                    <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-frame-img" src="assets/ui/frames/guild-btn-cyan.svg" alt="" draggable="false" />
+                  </span>
+                  <span class="ui-layer-font">
+                    <img class="plaque-font-img" src="assets/ui/fonts/font-next-class.svg" alt="NEXT: CLASS DETAILS" draggable="false" />
+                  </span>
+                  <span class="ui-layer-fx" aria-hidden="true">
+                    <span class="ui-prox-glow"></span>
+                    <span class="ui-sheen"></span>
+                    <span class="ui-click-ring"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: CLASS INFORMATION -->
+            <div id="reg-step-2" class="reg-step-panel">
+              <div class="reg-panel-title">STEP 02 // CLASS &amp; SCHEDULE INFORMATION</div>
+              <div class="reg-grid-2">
+                <label class="guild-field">
+                  <span class="field-label">EDP CODE <em class="req">*</em></span>
+                  <input id="reg-edp-code" class="guild-input" type="text" placeholder="e.g. EDP-9041" required />
+                </label>
+
+                <label class="guild-field">
+                  <span class="field-label">CLASS SCHEDULE <em class="req">*</em></span>
+                  <input id="reg-schedule" class="guild-input" type="text" placeholder="e.g. MWF 8:00 AM - 9:00 AM" required />
+                </label>
+
+                <label class="guild-field">
+                  <span class="field-label">SUBJECT / COURSE</span>
+                  <input id="reg-subject" class="guild-input" type="text" value="Mathematics 9 (Q2: Quadrilaterals)" placeholder="Mathematics 9" />
+                </label>
+
+                <label class="guild-field">
+                  <span class="field-label">INSTRUCTOR / TEACHER <span class="opt">(OPTIONAL)</span></span>
+                  <input id="reg-instructor" class="guild-input" type="text" placeholder="e.g. Master Vero / Mr. Santos" />
+                </label>
+              </div>
+
+              <div class="reg-step-actions">
+                <button type="button" id="btn-reg-prev-2" class="ui-composite guild-btn-plaque plaque-sm" data-prox-radius="180">
+                  <span class="ui-layer-frame" aria-hidden="true">
+                    <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+                  </span>
+                  <span class="ui-layer-font">
+                    <img class="plaque-font-img" src="assets/ui/fonts/font-back.svg" alt="GO BACK" draggable="false" />
+                  </span>
+                  <span class="ui-layer-fx" aria-hidden="true">
+                    <span class="ui-prox-glow"></span>
+                    <span class="ui-sheen"></span>
+                    <span class="ui-click-ring"></span>
+                  </span>
+                </button>
+
+                <button type="button" id="btn-reg-next-2" class="ui-composite guild-btn-plaque plaque-lg" data-prox-radius="200">
+                  <span class="ui-layer-frame" aria-hidden="true">
+                    <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-frame-img" src="assets/ui/frames/guild-btn-cyan.svg" alt="" draggable="false" />
+                  </span>
+                  <span class="ui-layer-font">
+                    <img class="plaque-font-img" src="assets/ui/fonts/font-next-code.svg" alt="NEXT: CLASS CODE" draggable="false" />
+                  </span>
+                  <span class="ui-layer-fx" aria-hidden="true">
+                    <span class="ui-prox-glow"></span>
+                    <span class="ui-sheen"></span>
+                    <span class="ui-click-ring"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: TEACHER-ISSUED CLASS CODE -->
+            <div id="reg-step-3" class="reg-step-panel">
+              <div class="reg-panel-title">STEP 03 // ENTER TEACHER-ISSUED CLASS CODE</div>
+
+              <div class="class-code-hero">
+                <label class="guild-field">
+                  <span class="field-label">UNIQUE CLASS CODE <em class="req">*</em></span>
+                  <input id="reg-class-code" class="guild-input guild-input-code" type="text" placeholder="e.g. QDR-G9A" maxlength="20" required />
+                </label>
+                <div class="code-hint-row">
+                  <span>Enter the unique code generated by your teacher in the Teacher / Admin Portal.</span>
+                  <button type="button" id="btn-fill-sample-code" class="code-sample-chip" title="Fill active sample class code">
+                    Sample Code: <strong id="reg-sample-code-label">QDR-G9A</strong>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Class Verification Preview Card -->
+              <div id="reg-class-preview" class="class-verify-card neutral">
+                <div class="verify-status-dot"></div>
+                <div class="verify-body">
+                  <div id="reg-verify-title" class="verify-title">AWAITING CLASS CODE</div>
+                  <div id="reg-verify-meta" class="verify-meta">Type your instructor&rsquo;s unique code above to verify class enrollment.</div>
+                </div>
+              </div>
+
+              <!-- Compact Credential Summary -->
+              <div id="reg-summary-strip" class="reg-summary-strip"></div>
+
+              <div class="reg-step-actions">
+                <button type="button" id="btn-reg-prev-3" class="ui-composite guild-btn-plaque plaque-sm" data-prox-radius="180">
+                  <span class="ui-layer-frame" aria-hidden="true">
+                    <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+                  </span>
+                  <span class="ui-layer-font">
+                    <img class="plaque-font-img" src="assets/ui/fonts/font-back.svg" alt="GO BACK" draggable="false" />
+                  </span>
+                  <span class="ui-layer-fx" aria-hidden="true">
+                    <span class="ui-prox-glow"></span>
+                    <span class="ui-sheen"></span>
+                    <span class="ui-click-ring"></span>
+                  </span>
+                </button>
+
+                <button type="submit" id="btn-reg-submit" class="ui-composite guild-btn-plaque plaque-xl" data-prox-radius="210">
+                  <span class="ui-layer-frame" aria-hidden="true">
+                    <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-frame-img" src="assets/ui/frames/guild-btn-emerald.svg" alt="" draggable="false" />
+                  </span>
+                  <span class="ui-layer-font">
+                    <img class="plaque-font-img" src="assets/ui/fonts/font-launch-expedition.svg" alt="REGISTER AND LAUNCH" draggable="false" />
+                  </span>
+                  <span class="ui-layer-fx" aria-hidden="true">
+                    <span class="ui-prox-glow"></span>
+                    <span class="ui-sheen"></span>
+                    <span class="ui-click-ring"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div id="reg-error-box" class="portal-error-box hidden" role="alert"></div>
+          </form>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== SCREEN 1.9: TEACHER / ADMIN PORTAL (ORGANIZED COMMAND DECK) ==================== -->
+    <section id="screen-admin" class="screen" aria-label="Teacher and Admin Portal">
+      <div class="reg-bg-layer" aria-hidden="true">
+        <img class="reg-bg-img" src="assets/cutscene/scene5-guild-terminal.jpg" alt="" draggable="false" />
+        <div class="reg-bg-overlay admin-bg-tint"></div>
+        <div class="reg-grid-overlay"></div>
+      </div>
+
+      <header class="portal-topbar admin-topbar">
+        <div class="portal-brand">
+          <div class="portal-crest-wrap" aria-hidden="true">
+            <img class="portal-crest-img" src="assets/ui/frames/guild-crest-emblem.svg" alt="" draggable="false" />
+          </div>
+          <div class="portal-title-stack">
+            <div class="portal-eyebrow">GUILD MASTER PRIVILEGES // CLASS &amp; ROSTER COMMAND</div>
+            <img class="portal-title-svg" src="assets/ui/fonts/title-admin-portal.svg" alt="TEACHER / ADMIN PORTAL" draggable="false" />
+          </div>
+        </div>
+
+        <div class="portal-top-actions">
+          <span id="admin-teacher-pill" class="admin-identity-pill">INSTRUCTOR: MASTER VERO</span>
+
+          <button id="btn-admin-chapters" class="ui-composite guild-btn-plaque plaque-sm" data-prox-radius="180" type="button" title="Preview Any Stage">
+            <span class="ui-layer-frame" aria-hidden="true">
+              <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+              <img class="ui-frame-img" src="assets/ui/frames/guild-btn-cyan.svg" alt="" draggable="false" />
+            </span>
+            <span class="ui-layer-font">
+              <img class="plaque-font-img" src="assets/ui/fonts/font-stage-preview.svg" alt="STAGE PREVIEW" draggable="false" />
+            </span>
+            <span class="ui-layer-fx" aria-hidden="true">
+              <span class="ui-prox-glow"></span>
+              <span class="ui-sheen"></span>
+              <span class="ui-click-ring"></span>
+            </span>
+          </button>
+
+          <button id="btn-admin-exit" class="ui-composite guild-btn-plaque plaque-sm" data-prox-radius="180" type="button" title="Return to Title Screen">
+            <span class="ui-layer-frame" aria-hidden="true">
+              <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+              <img class="ui-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+            </span>
+            <span class="ui-layer-font">
+              <img class="plaque-font-img" src="assets/ui/fonts/font-title-screen.svg" alt="TITLE SCREEN" draggable="false" />
+            </span>
+            <span class="ui-layer-fx" aria-hidden="true">
+              <span class="ui-prox-glow"></span>
+              <span class="ui-sheen"></span>
+              <span class="ui-click-ring"></span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Organized 4-Feature Steampunk Navigation Dock -->
+      <nav class="admin-nav-dock" aria-label="Admin Portal Modules">
+        <button type="button" class="ui-composite admin-nav-plaque active" data-admin-tab="classes" data-prox-radius="180">
+          <span class="ui-layer-frame" aria-hidden="true">
+            <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+            <img class="ui-frame-img nav-frame-img" src="assets/ui/frames/guild-btn-cyan.svg" alt="" draggable="false" />
+          </span>
+          <span class="ui-layer-font">
+            <img class="plaque-font-img" src="assets/ui/fonts/font-nav-classes.svg" alt="CLASSES AND STATUS" draggable="false" />
+          </span>
+          <span class="ui-layer-fx" aria-hidden="true">
+            <span class="ui-prox-glow"></span>
+            <span class="ui-sheen"></span>
+            <span class="ui-click-ring"></span>
+          </span>
+        </button>
+
+        <button type="button" class="ui-composite admin-nav-plaque" data-admin-tab="create" data-prox-radius="180">
+          <span class="ui-layer-frame" aria-hidden="true">
+            <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+            <img class="ui-frame-img nav-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+          </span>
+          <span class="ui-layer-font">
+            <img class="plaque-font-img" src="assets/ui/fonts/font-nav-create.svg" alt="CLASS GENERATOR" draggable="false" />
+          </span>
+          <span class="ui-layer-fx" aria-hidden="true">
+            <span class="ui-prox-glow"></span>
+            <span class="ui-sheen"></span>
+            <span class="ui-click-ring"></span>
+          </span>
+        </button>
+
+        <button type="button" class="ui-composite admin-nav-plaque" data-admin-tab="roster" data-prox-radius="180">
+          <span class="ui-layer-frame" aria-hidden="true">
+            <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+            <img class="ui-frame-img nav-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+          </span>
+          <span class="ui-layer-font">
+            <img class="plaque-font-img" src="assets/ui/fonts/font-nav-roster.svg" alt="STUDENT ROSTER" draggable="false" />
+          </span>
+          <span class="ui-layer-fx" aria-hidden="true">
+            <span class="ui-prox-glow"></span>
+            <span class="ui-sheen"></span>
+            <span class="ui-click-ring"></span>
+          </span>
+        </button>
+
+        <button type="button" class="ui-composite admin-nav-plaque" data-admin-tab="settings" data-prox-radius="180">
+          <span class="ui-layer-frame" aria-hidden="true">
+            <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+            <img class="ui-frame-img nav-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+          </span>
+          <span class="ui-layer-font">
+            <img class="plaque-font-img" src="assets/ui/fonts/font-nav-settings.svg" alt="PORTAL SETTINGS" draggable="false" />
+          </span>
+          <span class="ui-layer-fx" aria-hidden="true">
+            <span class="ui-prox-glow"></span>
+            <span class="ui-sheen"></span>
+            <span class="ui-click-ring"></span>
+          </span>
+        </button>
+      </nav>
+
+      <!-- Clean Single-Focus Workspace Views -->
+      <main class="admin-workspace">
+
+        <!-- VIEW 1: CLASSES & STATUS OVERVIEW -->
+        <section id="admin-view-classes" class="admin-tab-view active">
+          <div class="admin-kpi-row">
+            <div class="admin-kpi-card guild-panel-box">
+              <div class="kpi-label">CREATED CLASSES</div>
+              <div id="kpi-total-classes" class="kpi-value">0</div>
+            </div>
+            <div class="admin-kpi-card guild-panel-box">
+              <div class="kpi-label">OPEN FOR ENROLLMENT</div>
+              <div id="kpi-open-classes" class="kpi-value kpi-cyan">0</div>
+            </div>
+            <div class="admin-kpi-card guild-panel-box">
+              <div class="kpi-label">REGISTERED STUDENTS</div>
+              <div id="kpi-total-students" class="kpi-value kpi-gold">0</div>
+            </div>
+            <div class="admin-kpi-card guild-panel-box">
+              <div class="kpi-label">CERTIFIED ARCHITECTS</div>
+              <div id="kpi-certified" class="kpi-value kpi-emerald">0</div>
+            </div>
+          </div>
+
+          <div class="admin-view-panel guild-panel-box">
+            <div class="panel-corner tl" aria-hidden="true"></div>
+            <div class="panel-corner tr" aria-hidden="true"></div>
+            <div class="panel-corner bl" aria-hidden="true"></div>
+            <div class="panel-corner br" aria-hidden="true"></div>
+
+            <div class="admin-card-header">
+              <div>
+                <div class="admin-card-eyebrow">CLASS MANAGEMENT &amp; STATUS</div>
+                <h3 class="admin-card-title">ACTIVE CLASSES &amp; ACCESS CODES</h3>
+              </div>
+              <span class="admin-hint-text">Select a class to open its Student Roster or toggle enrollment status</span>
+            </div>
+            <div id="admin-classes-list" class="admin-classes-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: CLASS & UNIQUE CODE GENERATOR -->
+        <section id="admin-view-create" class="admin-tab-view">
+          <div class="admin-view-panel admin-centered-panel guild-panel-box">
+            <div class="panel-corner tl" aria-hidden="true"></div>
+            <div class="panel-corner tr" aria-hidden="true"></div>
+            <div class="panel-corner bl" aria-hidden="true"></div>
+            <div class="panel-corner br" aria-hidden="true"></div>
+
+            <div class="admin-card-header">
+              <div>
+                <div class="admin-card-eyebrow">CLASS &amp; ACCESS CODE GENERATOR</div>
+                <h3 class="admin-card-title">CREATE NEW CLASS</h3>
+              </div>
+              <span class="admin-badge-cyan">UNIQUE CODE</span>
+            </div>
+
+            <form id="admin-create-class-form" class="admin-form" autocomplete="off">
+              <div class="reg-grid-2">
+                <label class="guild-field reg-span-2">
+                  <span class="field-label">CLASS / SECTION NAME <em class="req">*</em></span>
+                  <input id="adm-class-name" class="guild-input" type="text" placeholder="e.g. Grade 9 - Pythagoras" required />
+                </label>
+
+                <label class="guild-field">
+                  <span class="field-label">EDP CODE <em class="req">*</em></span>
+                  <input id="adm-edp-code" class="guild-input" type="text" placeholder="e.g. EDP-9042" required />
+                </label>
+
+                <label class="guild-field">
+                  <span class="field-label">CLASS SCHEDULE <em class="req">*</em></span>
+                  <input id="adm-schedule" class="guild-input" type="text" placeholder="e.g. TTh 1:30 PM - 3:00 PM" required />
+                </label>
+
+                <label class="guild-field">
+                  <span class="field-label">SUBJECT / COURSE</span>
+                  <input id="adm-subject" class="guild-input" type="text" value="Mathematics 9 (Q2: Quadrilaterals)" />
+                </label>
+
+                <label class="guild-field">
+                  <span class="field-label">INSTRUCTOR NAME</span>
+                  <input id="adm-teacher-name" class="guild-input" type="text" placeholder="e.g. Mr. Santos" />
+                </label>
+              </div>
+
+              <div class="code-generator-box">
+                <label class="guild-field">
+                  <span class="field-label">UNIQUE CLASS ACCESS CODE <em class="req">*</em></span>
+                  <div class="code-gen-row">
+                    <input id="adm-class-code" class="guild-input guild-input-code" type="text" placeholder="QDR-XXXX" maxlength="20" required />
+                    <button type="button" id="btn-adm-regen-code" class="ui-composite guild-btn-plaque plaque-xs" data-prox-radius="165" title="Generate new unique code">
+                      <span class="ui-layer-frame" aria-hidden="true">
+                        <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                        <img class="ui-frame-img" src="assets/ui/frames/guild-btn-gold.svg" alt="" draggable="false" />
+                      </span>
+                      <span class="ui-layer-font">
+                        <img class="plaque-font-img" src="assets/ui/fonts/font-gen-code.svg" alt="GENERATE" draggable="false" />
+                      </span>
+                      <span class="ui-layer-fx" aria-hidden="true">
+                        <span class="ui-prox-glow"></span>
+                        <span class="ui-sheen"></span>
+                        <span class="ui-click-ring"></span>
+                      </span>
+                    </button>
+                  </div>
+                </label>
+              </div>
+
+              <div id="admin-create-feedback" class="portal-feedback hidden"></div>
+
+              <div class="admin-form-submit-row">
+                <button type="submit" class="ui-composite guild-btn-plaque plaque-lg" data-prox-radius="200">
+                  <span class="ui-layer-frame" aria-hidden="true">
+                    <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-frame-img" src="assets/ui/frames/guild-btn-emerald.svg" alt="" draggable="false" />
+                  </span>
+                  <span class="ui-layer-font">
+                    <img class="plaque-font-img" src="assets/ui/fonts/font-create-class.svg" alt="CREATE AND ACTIVATE" draggable="false" />
+                  </span>
+                  <span class="ui-layer-fx" aria-hidden="true">
+                    <span class="ui-prox-glow"></span>
+                    <span class="ui-sheen"></span>
+                    <span class="ui-click-ring"></span>
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW 3: LIVE STUDENT ROSTER & TELEMETRY -->
+        <section id="admin-view-roster" class="admin-tab-view">
+          <div class="admin-view-panel guild-panel-box">
+            <div class="panel-corner tl" aria-hidden="true"></div>
+            <div class="panel-corner tr" aria-hidden="true"></div>
+            <div class="panel-corner bl" aria-hidden="true"></div>
+            <div class="panel-corner br" aria-hidden="true"></div>
+
+            <div class="admin-card-header roster-header-bar">
+              <div>
+                <div class="admin-card-eyebrow">LIVE ENROLLMENT &amp; MASTERY TELEMETRY</div>
+                <h3 id="admin-roster-title" class="admin-card-title">STUDENT ROSTER</h3>
+              </div>
+              <div class="roster-tools">
+                <select id="admin-roster-class-select" class="guild-input guild-select-sm" aria-label="Select Class Roster"></select>
+                <input id="admin-roster-search" class="guild-input guild-input-sm" type="search" placeholder="Search name or ID..." />
+                <button id="btn-admin-export-csv" class="ui-composite guild-btn-plaque plaque-sm" data-prox-radius="175" type="button" title="Export Class Roster CSV">
+                  <span class="ui-layer-frame" aria-hidden="true">
+                    <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                    <img class="ui-frame-img" src="assets/ui/frames/guild-btn-gold.svg" alt="" draggable="false" />
+                  </span>
+                  <span class="ui-layer-font">
+                    <img class="plaque-font-img" src="assets/ui/fonts/font-export-csv.svg" alt="EXPORT CSV" draggable="false" />
+                  </span>
+                  <span class="ui-layer-fx" aria-hidden="true">
+                    <span class="ui-prox-glow"></span>
+                    <span class="ui-sheen"></span>
+                    <span class="ui-click-ring"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="roster-table-wrap">
+              <table class="roster-table">
+                <thead>
+                  <tr>
+                    <th>STUDENT ID</th>
+                    <th>FULL NAME</th>
+                    <th>SECTION</th>
+                    <th>EDP CODE</th>
+                    <th>SCHEDULE</th>
+                    <th>STAGES</th>
+                    <th>MASTERY</th>
+                    <th>STATUS</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="admin-roster-tbody"></tbody>
+              </table>
+              <div id="admin-roster-empty" class="roster-empty hidden">
+                No students have registered with this class code yet. Share the Class Code with your students!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PORTAL SETTINGS & PRIVILEGES -->
+        <section id="admin-view-settings" class="admin-tab-view">
+          <div class="admin-view-panel admin-centered-panel guild-panel-box">
+            <div class="panel-corner tl" aria-hidden="true"></div>
+            <div class="panel-corner tr" aria-hidden="true"></div>
+            <div class="panel-corner bl" aria-hidden="true"></div>
+            <div class="panel-corner br" aria-hidden="true"></div>
+
+            <div class="admin-card-header">
+              <div>
+                <div class="admin-card-eyebrow">ACCESS &amp; PRIVILEGES</div>
+                <h3 class="admin-card-title">TEACHER / ADMIN PORTAL SETTINGS</h3>
+              </div>
+            </div>
+
+            <div class="admin-priv-row">
+              <div>
+                <div class="priv-label">Allow &ldquo;Demo Student&rdquo; Bypass</div>
+                <div class="priv-sub">Show the Demo Student shortcut on the Registration Screen</div>
+              </div>
+              <button id="btn-admin-toggle-demo" class="audio-pill on" type="button">
+                <span class="pill-dot"></span>
+                <span id="admin-demo-toggle-label">ON</span>
+              </button>
+            </div>
+
+            <form id="admin-security-form" class="admin-form" autocomplete="off">
+              <div class="reg-grid-2">
+                <label class="guild-field">
+                  <span class="field-label">DEFAULT INSTRUCTOR NAME</span>
+                  <input id="adm-sec-teacher" class="guild-input" type="text" placeholder="Master Vero" />
+                </label>
+                <label class="guild-field">
+                  <span class="field-label">ADMIN PASSCODE (MIN 4 CHARS)</span>
+                  <input id="adm-sec-passcode" class="guild-input guild-input-mono" type="text" placeholder="QUADRA2026" />
+                </label>
+              </div>
+              <div id="admin-sec-feedback" class="portal-feedback hidden"></div>
+              <div class="admin-form-submit-row">
+                <button type="submit" class="cad-btn cad-btn-gold cad-btn-lg">
+                  SAVE TEACHER CREDENTIALS
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <!-- Subtle Toast Notification -->
+      <div id="admin-toast" class="admin-toast hidden"></div>
+    </section>
+
+    <!-- ==================== SCREEN 1.95: IN-BETWEEN ACT CODEX LEARNING BRIEFING ==================== -->
+    <section id="screen-lesson" class="screen" aria-label="Property Codex Learning Briefing">
+      <div class="reg-bg-layer" aria-hidden="true">
+        <img id="lesson-bg-img" class="reg-bg-img" src="assets/cutscene/scene5-guild-terminal.jpg" alt="" draggable="false" />
+        <div class="reg-bg-overlay"></div>
+        <div class="reg-grid-overlay"></div>
+      </div>
+
+      <header class="portal-topbar">
+        <div class="portal-brand">
+          <div class="portal-crest-wrap" aria-hidden="true">
+            <img class="portal-crest-img" src="assets/ui/frames/guild-crest-emblem.svg" alt="" draggable="false" />
+          </div>
+          <div class="portal-title-stack">
+            <div id="lesson-eyebrow" class="portal-eyebrow">CODEX BRIEFING // ACT I</div>
+            <img class="portal-title-svg" src="assets/ui/fonts/title-codex-briefing.svg" alt="PROPERTY CODEX BRIEFING" draggable="false" />
+          </div>
+        </div>
+
+        <div class="portal-top-actions">
+          <span id="lesson-standard-badge" class="admin-identity-pill">DEPED G9-Q2-MG-06</span>
+          <button id="btn-lesson-skip" class="ui-composite guild-btn-plaque plaque-sm" data-prox-radius="180" type="button" title="Jump directly to the CAD stage">
+            <span class="ui-layer-frame" aria-hidden="true">
+              <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+              <img class="ui-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+            </span>
+            <span class="ui-layer-font">
+              <img class="plaque-font-img" src="assets/ui/fonts/font-skip-lesson.svg" alt="SKIP TO STAGE" draggable="false" />
+            </span>
+            <span class="ui-layer-fx" aria-hidden="true">
+              <span class="ui-prox-glow"></span>
+              <span class="ui-sheen"></span>
+              <span class="ui-click-ring"></span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main class="lesson-main">
+        <div class="lesson-card guild-panel-box">
+          <div class="panel-corner tl" aria-hidden="true"></div>
+          <div class="panel-corner tr" aria-hidden="true"></div>
+          <div class="panel-corner bl" aria-hidden="true"></div>
+          <div class="panel-corner br" aria-hidden="true"></div>
+
+          <div class="lesson-head">
+            <h2 id="lesson-title" class="lesson-title">THE 5 CORE PROPERTIES OF A PARALLELOGRAM</h2>
+            <p id="lesson-story-bridge" class="lesson-story-bridge"></p>
+          </div>
+
+          <!-- 3 Concise Visual Theorem Cards -->
+          <div id="lesson-cards-grid" class="lesson-cards-grid"></div>
+
+          <!-- Interactive 1-Question Field Concept Check -->
+          <div class="lesson-check-box">
+            <div class="lesson-check-eyebrow">FIELD CONCEPT CHECK // VERIFY BEFORE DEPLOYING GAUNTLET</div>
+            <p id="lesson-check-question" class="lesson-check-question"></p>
+            <div id="lesson-check-options" class="lesson-check-options"></div>
+            <div id="lesson-check-feedback" class="lesson-feedback hidden" role="status"></div>
+          </div>
+
+          <div class="lesson-footer">
+            <span class="lesson-footer-note">Complete the Concept Check to unlock your CAD Gauntlet (or press Enter once verified).</span>
+            <button id="btn-lesson-continue" class="ui-composite guild-btn-plaque plaque-xl is-locked" data-prox-radius="210" type="button">
+              <span class="ui-layer-frame" aria-hidden="true">
+                <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-frame-img" src="assets/ui/frames/guild-btn-emerald.svg" alt="" draggable="false" />
+              </span>
+              <span class="ui-layer-font">
+                <img class="plaque-font-img" src="assets/ui/fonts/font-deploy-gauntlet.svg" alt="DEPLOY CAD GAUNTLET" draggable="false" />
+              </span>
+              <span class="ui-layer-fx" aria-hidden="true">
+                <span class="ui-prox-glow"></span>
+                <span class="ui-sheen"></span>
+                <span class="ui-click-ring"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </main>
     </section>
 
     <!-- ==================== SCREEN 2 & 3: PROLOGUE & CAD WORKSTATION ==================== -->
@@ -98,7 +991,7 @@
       <!-- Top HUD Bar (56px) -->
       <header class="hud-bar">
         <div class="hud-left">
-          <button id="btn-hud-chapters" class="icon-btn" title="Chapter Select" aria-label="Chapter Select">☰</button>
+          <button id="btn-hud-chapters" class="icon-btn" title="Chapter Select" aria-label="Chapter Select">&#9776;</button>
           <div class="stage-meta">
             <div id="hud-stage-badge" class="stage-badge">ACT I // PARALLELOGRAM PLATE</div>
             <div id="hud-progress-pips" class="progress-pips"></div>
@@ -115,8 +1008,9 @@
         </div>
 
         <div class="hud-right">
-          <button id="btn-hud-fullscreen" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
-          <button id="btn-hud-audio" class="icon-btn" title="Toggle Audio">🔊</button>
+          <div id="hud-student-badge" class="hud-student-badge hidden" title="Active Apprentice Credentials"></div>
+          <button id="btn-hud-fullscreen" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">&#9974;</button>
+          <button id="btn-hud-audio" class="icon-btn" title="Toggle Audio">&#128266;</button>
           <button id="btn-open-codex" class="cad-btn cad-btn-sm cad-btn-outline">PROPERTY CODEX</button>
         </div>
       </header>
@@ -139,21 +1033,61 @@
           </div>
         </aside>
 
-        <!-- Center Viewport: 2D CAD Canvas -->
+        <!-- Center Viewport: Story-Themed 2D CAD Canvas + Live Step-by-Step Guide -->
         <main class="viewport-center">
+          <div id="workstation-scene-bg" class="workstation-scene-bg" aria-hidden="true"></div>
           <canvas id="cad-canvas"></canvas>
 
-          <div class="viewport-toolbar">
-            <button id="btn-snap-grid" class="vp-btn" title="Toggle Magnetic Grid Snap">SNAP GRID: OFF</button>
-            <button id="btn-reset-mesh" class="vp-btn" title="Reset Vertices">RESET MESH</button>
+          <div id="workstation-district-tag" class="workstation-district-tag">GUILD OBSERVATORY</div>
+
+          <div class="viewport-toolbar" id="viewport-toolbar">
+            <div class="vp-lock-group" role="group" aria-label="Lock Quadrilateral Parts">
+              <button id="btn-lock-sides" class="vp-btn vp-lock-btn" type="button" aria-pressed="false" title="Lock all 4 side lengths so dragging only changes angles">
+                <svg class="vp-lock-svg" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  <rect x="3.2" y="7" width="9.6" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                </svg>
+                <span class="vp-lock-label">LOCK SIDES</span>
+              </button>
+              <button id="btn-lock-angles" class="vp-btn vp-lock-btn" type="button" aria-pressed="false" title="Lock all 4 interior angles so dragging only changes side lengths">
+                <svg class="vp-lock-svg" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  <rect x="3.2" y="7" width="9.6" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                </svg>
+                <span class="vp-lock-label">LOCK ANGLES</span>
+              </button>
+            </div>
+            <button id="btn-snap-grid" class="vp-btn" type="button" title="Toggle Magnetic Grid Snap">SNAP GRID: OFF</button>
+            <button id="btn-reset-mesh" class="vp-btn" type="button" title="Reset Vertices">RESET MESH</button>
           </div>
 
-          <!-- Prologue Floating Live Readout + Progress CTA -->
+          <!-- Compact Live Step-by-Step Guided Lab Bar (Non-blocking, interactive lab stays live above!) -->
+          <div id="guided-lab-bar" class="guided-lab-bar guild-panel-box hidden">
+            <div class="glb-top-row">
+              <span id="glb-step-badge" class="glb-step-badge">STEP 1 / 4</span>
+              <span id="glb-purpose" class="glb-purpose"></span>
+            </div>
+            <div id="glb-cue-text" class="glb-cue-text"></div>
+            <div id="glb-detail-text" class="glb-detail-text"></div>
+            <div id="glb-check-area" class="glb-check-area hidden">
+              <div id="glb-check-options" class="glb-check-options"></div>
+              <div id="glb-check-feedback" class="glb-check-feedback hidden"></div>
+            </div>
+          </div>
+
+          <!-- Prologue Floating Live Readout + Interactive Lens Pills + Progress CTA -->
           <div id="prologue-hud" class="prologue-hud hidden">
-            <div id="prologue-live-stats" class="prologue-stats"></div>
+            <div class="prologue-left-cluster">
+              <div class="prologue-lens-pills" id="prologue-lens-pills">
+                <button type="button" class="lens-mini-btn" data-prologue-lens="sides">HIGHLIGHT SIDES</button>
+                <button type="button" class="lens-mini-btn active" data-prologue-lens="angles">HIGHLIGHT ANGLES</button>
+                <button type="button" class="lens-mini-btn" data-prologue-lens="none">CLEAR</button>
+              </div>
+              <div id="prologue-live-stats" class="prologue-stats"></div>
+            </div>
             <div class="prologue-cta-wrap">
-              <div id="prologue-progress-note" class="prologue-note">Drag 2 vertex handles or test instability for 3s…</div>
-              <button id="btn-enter-act1" class="cad-btn cad-btn-emerald hidden">ENTER ACT I: THE AQUEDUCT GATE →</button>
+              <div id="prologue-progress-note" class="prologue-note">Drag 2 vertex handles or test instability for 3s&hellip;</div>
+              <button id="btn-enter-act1" class="cad-btn cad-btn-emerald hidden" type="button">ENTER ACT I: THE AQUEDUCT GATE &rarr;</button>
             </div>
           </div>
 
@@ -171,30 +1105,59 @@
             <span class="dock-tag" id="right-dock-mode">DISCOVERY</span>
           </div>
 
-          <!-- Sub-Mode A: Discovery Phase -->
+          <!-- Sub-Mode A: Organized Button-Based Discovery Inspector (Highlights Live Canvas!) -->
           <div id="inspector-discovery" class="inspector-scroll">
-            <div class="inspector-section">
+            <div class="inspector-lens-header">
+              <span class="sec-heading">SELECT FEATURE TO INSPECT &amp; HIGHLIGHT</span>
+              <div id="inspector-lens-tabs" class="inspector-lens-tabs" role="tablist" aria-label="Geometry Inspector Lenses">
+                <button type="button" class="lens-btn active" data-lens="sides" id="lens-btn-sides">
+                  <span class="lens-icon">&#9645;</span>
+                  <span class="lens-name">SIDES</span>
+                </button>
+                <button type="button" class="lens-btn" data-lens="angles" id="lens-btn-angles">
+                  <span class="lens-icon">&ang;</span>
+                  <span class="lens-name">ANGLES</span>
+                </button>
+                <button type="button" class="lens-btn" data-lens="diagonals" id="lens-btn-diagonals">
+                  <span class="lens-icon">&#9587;</span>
+                  <span class="lens-name">DIAGONALS</span>
+                </button>
+                <button type="button" class="lens-btn hidden" data-lens="midsegment" id="lens-btn-midsegment">
+                  <span class="lens-icon">&#9552;</span>
+                  <span class="lens-name">MIDSEGMENT</span>
+                </button>
+                <button type="button" class="lens-btn lens-btn-wide" data-lens="invariants" id="lens-btn-invariants">
+                  <span class="lens-icon">&#10022;</span>
+                  <span class="lens-name">LOCKED INVARIANTS CHECKLIST</span>
+                </button>
+              </div>
+              <div id="inspector-lens-banner" class="inspector-lens-banner">
+                Highlighting <strong>SIDES</strong> live on the canvas — drag any vertex to test!
+              </div>
+            </div>
+
+            <div class="inspector-section lens-panel active" id="section-sides" data-lens-panel="sides">
               <div class="sec-heading">SIDES &amp; PERIMETER</div>
               <div id="table-sides" class="metric-grid"></div>
             </div>
 
-            <div class="inspector-section">
+            <div class="inspector-section lens-panel" id="section-angles" data-lens-panel="angles">
               <div class="sec-heading">INTERIOR ANGLES</div>
               <div id="table-angles" class="metric-grid"></div>
             </div>
 
-            <div class="inspector-section" id="section-diagonals">
+            <div class="inspector-section lens-panel" id="section-diagonals" data-lens-panel="diagonals">
               <div class="sec-heading">DIAGONALS &amp; CENTER E</div>
               <div id="table-diagonals" class="metric-grid"></div>
             </div>
 
-            <div class="inspector-section hidden" id="section-midsegment">
+            <div class="inspector-section lens-panel" id="section-midsegment" data-lens-panel="midsegment">
               <div class="sec-heading">TRAPEZOID MIDSEGMENT</div>
               <div id="table-midsegment" class="metric-grid"></div>
             </div>
 
-            <div class="inspector-section" id="section-invariants">
-              <div class="sec-heading">LOCKED INVARIANTS CHECKLIST</div>
+            <div class="inspector-section lens-panel" id="section-invariants" data-lens-panel="invariants">
+              <div class="sec-heading">LOCKED INVARIANTS CHECKLIST <small class="inv-click-tip">(Click any rule to spotlight on canvas)</small></div>
               <div id="invariants-checklist" class="invariants-list"></div>
             </div>
 
@@ -209,7 +1172,7 @@
           <div id="inspector-calibration" class="inspector-scroll hidden">
             <div class="cal-banner">
               <div class="cal-banner-title">BLUEPRINT CALIBRATION</div>
-              <div id="cal-banner-sub" class="cal-banner-sub">Solve missing values using locked invariants (±0.1 tolerance)</div>
+              <div id="cal-banner-sub" class="cal-banner-sub">Solve missing values using locked invariants (&plusmn;0.1 tolerance)</div>
             </div>
 
             <div class="inspector-section">
@@ -229,14 +1192,14 @@
             </div>
 
             <div id="cal-minted-box" class="minted-box hidden">
-              <div class="minted-icon">✦</div>
+              <div class="minted-icon">&#10022;</div>
               <div class="minted-title" id="minted-sigil-title">SIGIL MINTED!</div>
               <div class="minted-desc" id="minted-sigil-desc">Added to your Lineage Forge.</div>
-              <button id="btn-next-stage" class="cad-btn cad-btn-cyan cad-btn-block pulse-cta">PROCEED TO NEXT ACT →</button>
+              <button id="btn-next-stage" class="cad-btn cad-btn-cyan cad-btn-block pulse-cta">PROCEED TO NEXT ACT &rarr;</button>
             </div>
 
             <button id="btn-back-discovery" class="cad-btn cad-btn-sm cad-btn-ghost cad-btn-block" type="button">
-              ← RETURN TO LIVE DISCOVERY
+              &larr; RETURN TO LIVE DISCOVERY
             </button>
           </div>
         </aside>
@@ -247,7 +1210,7 @@
     <section id="screen-finale" class="screen">
       <header class="hud-bar">
         <div class="hud-left">
-          <button id="btn-finale-chapters" class="icon-btn" title="Chapter Select">☰</button>
+          <button id="btn-finale-chapters" class="icon-btn" title="Chapter Select">&#9776;</button>
           <div class="stage-meta">
             <div class="stage-badge">FINALE // THE TREE OF LINEAGE</div>
             <div class="finale-stepper">
@@ -267,15 +1230,25 @@
         </div>
 
         <div class="hud-right">
-          <button id="btn-finale-fullscreen" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
-          <button id="btn-finale-audio" class="icon-btn" title="Toggle Audio">🔊</button>
+          <button id="btn-finale-fullscreen" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">&#9974;</button>
+          <button id="btn-finale-audio" class="icon-btn" title="Toggle Audio">&#128266;</button>
           <button id="btn-finale-codex" class="cad-btn cad-btn-sm cad-btn-outline">PROPERTY CODEX</button>
         </div>
       </header>
 
       <div class="finale-body">
         <div id="finale-graph-stage" class="finale-graph-stage">
+          <div id="finale-tree-bg" class="finale-tree-bg" aria-hidden="true"></div>
           <canvas id="finale-wire-canvas"></canvas>
+          <div class="finale-top-overlay">
+            <div id="finale-step-cue" class="finale-step-cue"></div>
+            <div id="finale-lens-bar" class="finale-lens-bar" role="group" aria-label="Highlight Tree Branches">
+              <button type="button" class="lens-mini-btn active" data-branch-lens="all">ALL BRANCHES</button>
+              <button type="button" class="lens-mini-btn" data-branch-lens="parallelogram">PARALLELOGRAM FAMILY</button>
+              <button type="button" class="lens-mini-btn" data-branch-lens="trapezoid">TRAPEZOID BRANCH</button>
+              <button type="button" class="lens-mini-btn" data-branch-lens="kite">KITE BRANCH</button>
+            </div>
+          </div>
           <div id="finale-nodes-layer" class="finale-nodes-layer"></div>
           <div id="finale-conduits-layer" class="finale-conduits-layer"></div>
 
@@ -287,7 +1260,7 @@
             </div>
             <canvas id="mystery-cad-canvas" class="mystery-canvas"></canvas>
             <div id="mystery-caption" class="mystery-caption"></div>
-            <div class="mystery-prompt">Click the matching node on the Tree →</div>
+            <div class="mystery-prompt">Click the matching node on the Tree &rarr;</div>
           </div>
         </div>
 
@@ -298,19 +1271,76 @@
       </div>
     </section>
 
-    <!-- ==================== SCREEN 5: VICTORY & TELEMETRY ==================== -->
+    <!-- ==================== SCREEN 5: GRANDIOSE VICTORY & MASTER SEAL RESTORATION ==================== -->
     <section id="screen-victory" class="screen">
+      <!-- Grandiose Restored Quadra Celebration Backdrop -->
+      <div class="victory-bg-layer" aria-hidden="true">
+        <img id="victory-bg-img" class="victory-bg-img" src="assets/cutscene/scene1-quadra-panorama.jpg" alt="Quadra City Restored Above Sunlit Clouds" draggable="false" />
+        <div class="victory-sunbeams"></div>
+        <div class="victory-bg-vignette"></div>
+      </div>
+
       <div class="victory-layout">
+        <!-- Left Showcase: Glowing Animated Master Seal + 7 Forged Sigils -->
         <div class="victory-seal-panel">
-          <canvas id="victory-seal-canvas"></canvas>
-          <div class="victory-seal-label">MASTER SEAL OF QUADRA // RESTORED</div>
+          <div class="victory-seal-frame">
+            <canvas id="victory-seal-canvas"></canvas>
+          </div>
+          <div class="victory-seal-banner">
+            <span class="seal-star">&#10022;</span>
+            <span class="victory-seal-label">MASTER SEAL OF QUADRA // RESTORED</span>
+            <span class="seal-star">&#10022;</span>
+          </div>
+          <!-- Celebrating Guild Heroes Medallion Crest Row -->
+          <div class="victory-heroes-row" aria-label="Architects Guild Heroes">
+            <div class="v-hero-medallion" title="Master Vero — Chief Architect">
+              <img src="Story/Characters/Master Vero/Character Design/Master Vero - 1.jpeg" alt="Master Vero" draggable="false" />
+              <span>VERO</span>
+            </div>
+            <div class="v-hero-medallion" title="Lyra — Aqueduct Runner">
+              <img src="Story/Characters/Lyra/Character Design/Lyra - 1.jpeg" alt="Lyra" draggable="false" />
+              <span>LYRA</span>
+            </div>
+            <div class="v-hero-medallion hero-center" title="Ren — Certified Architect">
+              <img src="Story/Characters/Ren/Character Design/Ren - 1.jpeg" alt="Ren" draggable="false" />
+              <span>REN</span>
+            </div>
+            <div class="v-hero-medallion" title="Bram — Iron Forger">
+              <img src="Story/Characters/Bram/Character Design/Bram - 1.jpeg" alt="Bram" draggable="false" />
+              <span>BRAM</span>
+            </div>
+            <div class="v-hero-medallion" title="Vex — Sky-Glider">
+              <img src="Story/Characters/Vex/Character Design/Vex - 1.jpeg" alt="Vex" draggable="false" />
+              <span>VEX</span>
+            </div>
+          </div>
+          <div class="victory-sigil-row" aria-label="All 7 Forged Quadrilateral Sigils">
+            <span class="v-sigil-pill" title="Parallelogram">&#9649; PARALLELOGRAM</span>
+            <span class="v-sigil-pill" title="Rectangle">&#9645; RECTANGLE</span>
+            <span class="v-sigil-pill" title="Rhombus">&#9671; RHOMBUS</span>
+            <span class="v-sigil-pill" title="Square">&#9633; SQUARE</span>
+            <span class="v-sigil-pill" title="Trapezoid">&#9186; TRAPEZOID</span>
+            <span class="v-sigil-pill" title="Isosceles Trapezoid">&#9189; ISO. TRAP</span>
+            <span class="v-sigil-pill" title="Kite">&#9672; KITE</span>
+          </div>
         </div>
 
-        <div class="victory-report-panel">
-          <div class="title-eyebrow">EXPEDITION COMPLETE // DEPED G9 MASTERY TELEMETRY</div>
-          <h2 class="victory-heading">ARCHITECT CERTIFIED</h2>
+        <!-- Right Showcase: Official Ornate Brass Architect Certificate -->
+        <div class="victory-report-panel guild-panel-box">
+          <div class="panel-corner tl" aria-hidden="true"></div>
+          <div class="panel-corner tr" aria-hidden="true"></div>
+          <div class="panel-corner bl" aria-hidden="true"></div>
+          <div class="panel-corner br" aria-hidden="true"></div>
+
+          <div class="victory-cert-head">
+            <div class="title-eyebrow">EXPEDITION COMPLETE // DEPED GRADE 9 GEOMETRY MASTER</div>
+            <img class="victory-title-svg" src="assets/ui/fonts/title-architect-certified.svg" alt="ARCHITECT CERTIFIED" draggable="false" />
+          </div>
+
+          <div id="victory-student-strip" class="victory-student-strip"></div>
+
           <p class="victory-summary">
-            Every tension lattice, special parallelogram, viaduct midsegment, kite reflection axis, and taxonomy conduit has been verified.
+            &ldquo;Geometry isn&rsquo;t what limits us&mdash;it&rsquo;s what lets us build high enough to touch the sky without falling.&rdquo; Quadra City sails in sunlight once more.
           </p>
 
           <div id="victory-pillars" class="telemetry-pillars"></div>
@@ -331,32 +1361,76 @@
           </div>
 
           <div class="victory-actions">
-            <button id="btn-unlock-sandbox" class="cad-btn cad-btn-cyan cad-btn-lg">
-              UNLOCK FREE-DRAW CAD SANDBOX
+            <button id="btn-unlock-sandbox" class="ui-composite guild-btn-plaque plaque-lg" data-prox-radius="200" type="button">
+              <span class="ui-layer-frame" aria-hidden="true">
+                <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-frame-img" src="assets/ui/frames/guild-btn-cyan.svg" alt="" draggable="false" />
+              </span>
+              <span class="ui-layer-font">
+                <img class="plaque-font-img" src="assets/ui/fonts/font-free-sandbox.svg" alt="FREE-DRAW SANDBOX" draggable="false" />
+              </span>
+              <span class="ui-layer-fx" aria-hidden="true">
+                <span class="ui-prox-glow"></span>
+                <span class="ui-sheen"></span>
+                <span class="ui-click-ring"></span>
+              </span>
             </button>
-            <button id="btn-replay-expedition" class="cad-btn cad-btn-outline">
-              REPLAY EXPEDITION
+
+            <button id="btn-replay-expedition" class="ui-composite guild-btn-plaque plaque-md" data-prox-radius="190" type="button">
+              <span class="ui-layer-frame" aria-hidden="true">
+                <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-frame-img" src="assets/ui/frames/guild-btn-slate.svg" alt="" draggable="false" />
+              </span>
+              <span class="ui-layer-font">
+                <img class="plaque-font-img" src="assets/ui/fonts/font-replay-quest.svg" alt="REPLAY EXPEDITION" draggable="false" />
+              </span>
+              <span class="ui-layer-fx" aria-hidden="true">
+                <span class="ui-prox-glow"></span>
+                <span class="ui-sheen"></span>
+                <span class="ui-click-ring"></span>
+              </span>
+            </button>
+
+            <button id="btn-victory-title" class="ui-composite guild-btn-plaque plaque-sm" data-prox-radius="180" type="button">
+              <span class="ui-layer-frame" aria-hidden="true">
+                <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-frame-img" src="assets/ui/frames/guild-btn-gold.svg" alt="" draggable="false" />
+              </span>
+              <span class="ui-layer-font">
+                <img class="plaque-font-img" src="assets/ui/fonts/font-title-screen.svg" alt="TITLE SCREEN" draggable="false" />
+              </span>
+              <span class="ui-layer-fx" aria-hidden="true">
+                <span class="ui-prox-glow"></span>
+                <span class="ui-sheen"></span>
+                <span class="ui-click-ring"></span>
+              </span>
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== MODAL: SETTINGS ==================== -->
+    <!-- ==================== MODAL: SETTINGS (UNIFIED STEAMPUNK BOX) ==================== -->
     <div id="modal-settings" class="modal-backdrop hidden">
-      <div class="modal-card settings-modal-card">
+      <div class="modal-card settings-modal-card guild-panel-box">
+        <div class="panel-corner tl" aria-hidden="true"></div>
+        <div class="panel-corner tr" aria-hidden="true"></div>
+        <div class="panel-corner bl" aria-hidden="true"></div>
+        <div class="panel-corner br" aria-hidden="true"></div>
+
         <div class="modal-header">
           <div>
             <div class="modal-eyebrow">GUILD CONSOLE CONFIGURATION</div>
             <h3 class="modal-title">SETTINGS &amp; DISPATCH</h3>
           </div>
-          <button id="btn-close-settings" class="icon-btn" aria-label="Close">✕</button>
+          <button id="btn-close-settings" class="icon-btn" aria-label="Close">&times;</button>
         </div>
         <div class="settings-body">
           <div class="settings-row">
             <div class="settings-info">
-              <div class="settings-label">Procedural Web Audio</div>
-              <div class="settings-sub">Switch clicks, magnetic snaps, synth blips &amp; harmonic chimes</div>
+              <div class="settings-label">Procedural Web Audio &amp; Voice Lines</div>
+              <div class="settings-sub">Cutscene voice-overs, switch clicks, snaps &amp; harmonic chimes</div>
             </div>
             <button id="btn-title-audio" class="audio-pill on" type="button">
               <span class="pill-dot"></span>
@@ -398,21 +1472,26 @@
           </div>
         </div>
         <div class="modal-footer">
-          <span class="standards-tag">DEPED G9 GEOMETRY // G9-Q2-MG-06 · 07 · 08 · 10 · 11</span>
+          <span class="standards-tag">DEPED G9 GEOMETRY // G9-Q2-MG-06 &middot; 07 &middot; 08 &middot; 10 &middot; 11</span>
           <button id="btn-done-settings" class="cad-btn cad-btn-sm cad-btn-outline" type="button">CLOSE</button>
         </div>
       </div>
     </div>
 
-    <!-- ==================== MODAL: CHAPTER SELECT ==================== -->
+    <!-- ==================== MODAL: CHAPTER SELECT (UNIFIED STEAMPUNK BOX) ==================== -->
     <div id="modal-chapters" class="modal-backdrop hidden">
-      <div class="modal-card">
+      <div class="modal-card guild-panel-box">
+        <div class="panel-corner tl" aria-hidden="true"></div>
+        <div class="panel-corner tr" aria-hidden="true"></div>
+        <div class="panel-corner bl" aria-hidden="true"></div>
+        <div class="panel-corner br" aria-hidden="true"></div>
+
         <div class="modal-header">
           <div>
             <div class="modal-eyebrow">DIRECT STAGE DISPATCH</div>
             <h3 class="modal-title">CHAPTER SELECT</h3>
           </div>
-          <button id="btn-close-chapters" class="icon-btn" aria-label="Close">✕</button>
+          <button id="btn-close-chapters" class="icon-btn" aria-label="Close">&times;</button>
         </div>
         <div id="chapter-list" class="chapter-grid"></div>
         <div class="modal-footer">
@@ -430,16 +1509,73 @@
           <div class="modal-eyebrow">DEPED GRADE 9 REFERENCE</div>
           <h3 class="modal-title">PROPERTY CODEX</h3>
         </div>
-        <button id="btn-close-codex" class="icon-btn" aria-label="Close">✕</button>
+        <button id="btn-close-codex" class="icon-btn" aria-label="Close">&times;</button>
       </div>
       <div id="codex-list" class="codex-list"></div>
     </aside>
+
+    <!-- ==================== MODAL: TEACHER / ADMIN AUTH GATE (UNIFIED STEAMPUNK BOX) ==================== -->
+    <div id="modal-admin-login" class="modal-backdrop hidden">
+      <div class="modal-card admin-login-card guild-panel-box">
+        <div class="panel-corner tl" aria-hidden="true"></div>
+        <div class="panel-corner tr" aria-hidden="true"></div>
+        <div class="panel-corner bl" aria-hidden="true"></div>
+        <div class="panel-corner br" aria-hidden="true"></div>
+
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">RESTRICTED ACCESS // INSTRUCTORS ONLY</div>
+            <h3 class="modal-title">TEACHER / ADMIN SIGN-IN</h3>
+          </div>
+          <button id="btn-close-admin-login" class="icon-btn" aria-label="Close">&times;</button>
+        </div>
+        <form id="admin-login-form" class="admin-login-body" autocomplete="off">
+          <p class="admin-login-desc">
+            Enter your Guild Master passcode to manage classes, generate unique Class Codes, and monitor student mastery rosters.
+          </p>
+          <label class="guild-field">
+            <span class="field-label">TEACHER / ADMIN PASSCODE</span>
+            <input id="admin-login-passcode" class="guild-input guild-input-code" type="password" placeholder="Enter Passcode" required />
+          </label>
+          <div class="admin-login-hint">
+            <span>Default initial passcode: <code id="admin-default-hint">QUADRA2026</code> (changeable inside Portal Settings)</span>
+          </div>
+          <div id="admin-login-error" class="portal-error-box hidden" role="alert"></div>
+          <div class="admin-login-actions">
+            <button type="button" id="btn-cancel-admin-login" class="cad-btn cad-btn-ghost">CANCEL</button>
+            <button type="submit" class="ui-composite guild-btn-plaque plaque-md" data-prox-radius="185">
+              <span class="ui-layer-frame" aria-hidden="true">
+                <img class="ui-gear gear-left" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-gear gear-right" src="assets/ui/frames/gear-ornament.svg" alt="" draggable="false" />
+                <img class="ui-frame-img" src="assets/ui/frames/guild-btn-cyan.svg" alt="" draggable="false" />
+              </span>
+              <span class="ui-layer-font">
+                <img class="plaque-font-img" src="assets/ui/fonts/font-unlock-portal.svg" alt="UNLOCK PORTAL" draggable="false" />
+              </span>
+              <span class="ui-layer-fx" aria-hidden="true">
+                <span class="ui-prox-glow"></span>
+                <span class="ui-sheen"></span>
+                <span class="ui-click-ring"></span>
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Global Fade-to-Black Cinematic Transition Curtain -->
+    <div id="transition-curtain" class="transition-curtain" aria-hidden="true"></div>
 
   </div>
 
   <!-- Modular Decoupled Scripts (Zero external dependencies, works on file:// & http://) -->
   <script src="js/config.js"></script>
+  <script src="js/storyData.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/registryStore.js"></script>
+  <script src="js/cutscene.js"></script>
+  <script src="js/lessonController.js"></script>
+  <script src="js/portalController.js"></script>
   <script src="js/mathSolver.js"></script>
   <script src="js/canvasRenderer.js"></script>
   <script src="js/nodeGraph.js"></script>

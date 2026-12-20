@@ -1,0 +1,55 @@
+### 1. Setting
+*   **Place:** **Quadra City**, a clockwork sky-city of brass, stone, and floating bridges suspended above a sea of clouds. Key locations include the **Guild Observatory**, the **Aqueduct Gate**, the **Iron Viaduct**, the **Upper Wind-Gates**, and the **Tree of Lineage** at the city's heart.
+*   **Time:** An unspecified, steampunk-inspired era where precision engineering and geometric laws keep civilization aloft.
+*   **Atmosphere:** Shifts from golden, orderly wonder to urgent, mechanical tension (tilting floors, crackling violet static, sinking foundations), ending in triumphant restoration.
+
+---
+
+### 2. Characters
+| Character | Role | Description & Purpose |
+| :--- | :--- | :--- |
+| **Ren** | Protagonist | An uncertified Apprentice Architect thrust into an emergency mission; represents the student stepping up to apply geometry in real time. |
+| **Master Vero** | Mentor | The Chief Architect of Quadra; guides Ren via radio and embodies the wisdom and history of the Guild. |
+| **Kaelen** | Antagonist | Vero’s former prodigy granted free will under *The Architect’s Pact*. A morally gray genius who sabotages the Master Seal to force the city to "evolve" without harming any citizens. |
+| **Lyra** | Supporting | The Aqueduct Runner; introduces the **Parallelogram/Rectangle** challenge and discovers the first clue (the violet metal shard). |
+| **Bram** | Supporting | The Iron Forger; introduces the **Trapezoid Midsegment** challenge and identifies Kaelen’s resonance-forged alloy. |
+| **Vex** | Supporting | The Sky-Glider; introduces the **Kite/Symmetry** challenge and intercepts Kaelen’s radio transmission. |
+
+---
+
+### 3. Plot (Freytag’s Pyramid)
+*   **Exposition:** Quadra City floats peacefully above the clouds, anchored by the **Tree of Lineage** and its **Master Seal**.
+*   **Inciting Incident:** **The Skew**—a violet sky-quake—strikes the city, deactivating the Master Seal, scattering the seven Sigils, and causing Quadra to slowly sink. Master Vero hands Ren the CAD Gauntlet and Property Codex.
+*   **Rising Action:**
+    1.  *Act I:* Ren helps Lyra stabilize the Aqueduct Gate by locking a parallelogram into a rigid rectangle. They find a mysterious violet metal shard.
+    2.  *Act II:* Ren helps Bram repair the Iron Viaduct using the trapezoid midsegment. Bram and Vero reveal Kaelen’s identity and *The Architect’s Pact*.
+    3.  *Act III:* Ren helps Vex recalibrate the wind-gates using kite symmetry and perpendicular diagonals. Kaelen contacts them directly over the radio.
+*   **Climax:** Ren confronts Kaelen at the darkened Tree of Lineage. Rejecting Kaelen’s claim that geometric laws are "crutches," Ren slots all seven Sigils into the Tree, proving how every quadrilateral connects and restoring the Master Seal.
+*   **Falling Action:** A wave of golden-cyan light dissolves the violet static. The city stops sinking and rises back into the sunlight as the citizens celebrate.
+*   **Resolution:** Satisfied that Quadra’s future is in capable hands, Kaelen salutes Vero and glides back into the clouds. Master Vero officially welcomes Ren to the Guild as a certified Architect.
+
+---
+
+### 4. Conflict
+*   **Character vs. Character (Ideological):** Ren and the Guild vs. Kaelen—a clash between valuing structured laws for stability versus believing rules are rigid cages that breed weakness.
+*   **Character vs. Environment:** Ren and the builders racing against gravity and failing structures to keep Quadra from sinking into the cloud-sea.
+*   **Character vs. Self:** Ren overcoming self-doubt as an uncertified apprentice suddenly responsible for saving an entire city.
+
+---
+
+### 5. Point of View
+*   **Third-Person Limited:** The story is narrated from outside the characters, staying closely anchored to **Ren’s** perspective, discoveries, and reactions so students experience the mystery alongside the protagonist.
+
+---
+
+### 6. Themes
+*   **Structure enables freedom:** Rules and constraints aren't cages; they are the foundation that allows people to build safely and reach new heights.
+*   **True mastery requires understanding:** Blindly relying on formulas (or ancient seals) isn't enough—you have to understand *why* the properties work to solve real problems.
+*   **Good intentions can still cause harm:** Kaelen kept his oath not to hurt anyone directly, yet his arrogance nearly destroyed the very city he claimed to be saving.
+
+---
+
+### 7. Key Symbols
+*   **The Tree of Lineage & Master Seal:** The interconnectedness of knowledge (how quadrilaterals relate to one another).
+*   **The CAD Gauntlet:** Agency, precision, and the power of applying math actively.
+*   **Violet Static:** Chaos, instability, and unconstrained force.

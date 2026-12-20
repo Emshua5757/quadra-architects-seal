@@ -1,0 +1,151 @@
+Above the endless sea of clouds floated **Quadra City**—a marvel of spinning brass gears, sunlit stone arches, and impossible sky-bridges. For centuries, the city never needed magic to stay aloft. It stayed in the sky through **Precision**. At the very heart of Quadra stood the **Tree of Lineage**, a towering crystalline mechanism holding the **Master Seal**. Every aqueduct, viaduct, and spire in the city was anchored to its seven sacred geometric laws.
+
+*“Every arch, truss, and keystone in Quadra rests upon four vertices,”* the elders always said. *“Break the constraint, and the stone forgets its shape.”*
+
+Then, on a clear Tuesday morning, the sky tore open.
+
+A pulse of crackling violet light rippled across the horizon. The citizens called it **The Skew**—a freak sky-quake that rattled the brass foundations and sent birds scattering into the fog. At first, everyone breathed a sigh of relief. No buildings had crumbled. Not a single citizen had been injured.
+
+Little did they know, the damage was far worse than rubble.
+
+High in the Guild Observatory, **Master Vero** stared through his brass monocle in horror as the glowing wireframe of the city began to warp. Right angles slumped into crooked slants. Parallel aqueduct walls drifted apart. Equal steel beams stretched unevenly, turning solid bridges into wobbly, unstable shapes.
+
+Down at the center of the city, the **Tree of Lineage** flickered and went dark. The seven **Sigils** shattered and vanished into the districts below. Slowly, with a deep metallic groan, Quadra City began to sink.
+
+---
+
+**“Apprentice! Wake up!”**
+
+**Ren** stumbled out of the workshop, blinking away the dust as Master Vero thrust a heavy brass-and-glass gauntlet into their hands. Blue gridlines flickered to life across Ren’s knuckles.
+
+“Master Vero, what just happened?” Ren asked, gripping the railing as the floor tilted slightly beneath their boots. “Was that an earthquake?”
+
+“A sky-quake, they’re calling it,” Vero said grimly, his eyes locked on the darkened Tree in the distance. “The senior engineers are trapped in the upper spires. The Master Seal is offline, and the city’s geometry is unraveling. You are the only one left who can wear the **CAD Gauntlet**.”
+
+Ren swallowed hard. “Me? I haven’t even passed my final certification!”
+
+“Then consider this your final exam,” Vero said, placing a firm hand on Ren’s shoulder. “Take the **Property Codex**. Start at the Aqueduct Gate—**Lyra** is already there trying to hold back the flood. Drag the drifting vertices back into alignment, prove the math, and re-forge the Sigils. Go!”
+
+---
+
+Ren sprinted down the slanted cobblestone streets toward the roaring sound of rushing water. At the **Aqueduct Gate**, the massive stone channels were leaning dangerously sideways, spilling torrents of water over the brass gears below.
+
+A girl in a teal cloak and aviator goggles skated down a sky-rail and skidded to a halt in front of Ren. **Lyra** was soaked from head to toe, clutching a soggy blueprint.
+
+“Finally! Tell me Vero sent someone who actually knows how to lock a frame!” Lyra shouted over the roar of the water.
+
+“I’m Ren!” Ren raised the CAD Gauntlet, projecting a glowing cyan grid over the leaning stone gate. “The opposite sides are still parallel, but the whole gate is slanting! It’s collapsing into a flat parallelogram!”
+
+“I don’t care what it’s called, it’s flooding the lower district!” Lyra yelled, pointing at the corners. “Make it rigid!”
+
+Ren grabbed the floating holographic vertices in mid-air and pulled. *Opposite sides equal. Opposite angles equal.* The gate stopped wobbling, but the water pressure still pushed it sideways.
+
+“It’s not enough!” Ren realized, flipping open the Property Codex. “A regular parallelogram can still lean! We need to lock the interior angles to ninety degrees—turn it into a **rectangle** so the diagonals are equal and the frame can’t skew!”
+
+With a sharp twist of the gauntlet, Ren snapped the corners into crisp right angles. A golden chime echoed through the district. **SIGIL MINTED.** The stone locked solid, and the rushing water surged neatly back into its channel.
+
+Lyra let out a long breath, wiping her goggles. Then, she frowned and knelt by the base of the gate. She pried a jagged shard of dark metal out of the stone—it was humming with faint violet static.
+
+“Hey, Ren…” Lyra held it up. “Natural sky-quakes don’t leave engineered metal behind.”
+
+---
+
+Before they could figure out what the shard was, a booming horn echoed from the eastern bridge. Ren and Lyra raced to the **Iron Viaduct**, where a massive suspension bridge connecting two floating islands was sagging in the middle like a tired hammock.
+
+At the edge stood **Bram**, a broad-shouldered smith with soot on his cheeks and a massive brass hammer resting on his shoulder.
+
+“Careful where you step, kids,” Bram rumbled, tapping a girder that groaned loudly. “The Skew warped the main truss. The top and bottom beams are still parallel, so we’ve got a **trapezoid**—but the center support snapped clean in half.”
+
+“Can’t you just forge a new bar and weld it in?” Lyra asked.
+
+“If it’s even an inch too long or too short, the whole bridge tears itself apart,” Bram said, looking at Ren’s glowing gauntlet. “I need the exact length of the **midsegment**, Apprentice. Measure the two parallel bases and give me the average. Don’t guess.”
+
+Ren stepped forward, scanning the massive steel beams. The gauntlet flashed the dimensions of the top and bottom bases. Ren calculated the sum, divided by two, and locked the holographic center-beam straight across the midpoints of the legs.
+
+Bram swung his hammer once against the calibrated lock. *CLANG!* A wave of cyan light surged across the viaduct. The bridge snapped level, solid as bedrock. Another Sigil flared to life on Ren’s gauntlet.
+
+“Not bad,” Bram grunted, wiping his brow. Then his eyes landed on the violet shard still in Lyra’s hand. His expression went stone-cold. “Where did you get that?”
+
+“Stuck in the Aqueduct Gate,” Lyra said. “You know what it is?”
+
+Bram’s grip tightened on his hammer. “That’s resonance-forged alloy. Only one architect in Quadra’s history ever knew how to make that.”
+
+Master Vero’s voice crackled through Ren’s gauntlet radio, heavy with regret. *“Kaelen.”*
+
+“Wait—*the* Kaelen?” Ren asked, eyes widening. “Your old top apprentice? I thought he was exiled!”
+
+*“He wasn’t exiled,”* Vero said quietly. *“Kaelen was a genius, Ren. Banishing a mind like his would have been a crime. Years ago, he grew tired of Quadra’s strict laws. He believed relying on the Master Seal made us weak. So the Guild offered him **The Architect’s Pact**: we gave him his free will to leave the city and build whatever he wanted beyond the clouds, under one single oath—that he would **never lift a hand to harm a citizen of Quadra**.”*
+
+“Well, he just broke his oath!” Lyra snapped.
+
+“Did he?” Bram murmured, looking out over the intact streets. “Think about it. Not a single person got hurt in The Skew. Not one.”
+
+---
+
+High above the viaduct, a sleek cloth-and-brass glider spiraled wildly out of control, barely skimming the rooftops before skidding to a rough landing right in front of them.
+
+**Vex**, a sharp-eyed scout with wind-blown hair, kicked off the glider and tossed his helmet onto the stones. “Whoever is messing with the upper wind-gates needs a serious reality check! My wings won’t hold a straight line!”
+
+Ren rushed over and scanned the hovering wind-gates above the plaza. Their frames were twisted, their **kite** structures lopsided.
+
+“The wind is catching unevenly because the symmetry is broken,” Ren said, raising the gauntlet. “A kite needs two pairs of adjacent equal sides—and its diagonals *have* to intersect at a ninety-degree angle to keep the balance!”
+
+Ren pulled the glowing vertices tight, aligning the axis of symmetry until the diagonals crossed in a sharp, perpendicular lock. The wind-gates hummed smoothly, and the chaotic gusts instantly calmed into a steady breeze. The final district Sigil snapped into place.
+
+Vex whistled, impressed—until his shoulder radio suddenly erupted with violet static.
+
+A calm, smooth voice echoed across the plaza.
+
+*“Impressive work, Apprentice. Master Vero always did have an eye for talent.”*
+
+Ren froze. “Kaelen.”
+
+*“Don’t look so shocked,”* Kaelen’s voice echoed from the clouds above the city’s center. *“I’m waiting at the Tree of Lineage. Come see the truth for yourself.”*
+
+---
+
+Together, Ren, Lyra, Bram, Vex, and Master Vero ascended the grand staircase to the heart of Quadra.
+
+The **Tree of Lineage** towered over them, its crystalline branches dark and silent. Standing before the shattered **Master Seal** was a tall figure in a dark, tattered cloak streaked with violet static. Half of his face was hidden behind a cracked brass mask.
+
+**Kaelen** didn’t look like a monster. He looked tired—and completely convinced he was right.
+
+“You broke the Pact, Kaelen!” Vero stepped forward, his voice trembling with anger and sorrow. “You attacked your own home!”
+
+“Did I, Master?” Kaelen spread his hands calmly. “Check the infirmaries. Count the casualties. Zero. I kept my oath to the letter. Not a single citizen was harmed by my hand.”
+
+“You’re sinking the entire city!” Lyra shouted.
+
+“I’m *waking it up*!” Kaelen’s voice sharpened, echoing off the crystal branches. “I ran the calculations from above the clouds, Vero. The ancient Seal was weakening under its own rigid stress. You all got so comfortable hiding behind four-sided rules that nobody remembered *why* they worked! I didn’t destroy Quadra. I simply removed the crutches… so you could finally learn how to stand on your own.”
+
+Kaelen turned his masked gaze to Ren.
+
+“You’ve forged the Sigils, Apprentice. Good. Now prove me wrong. If you actually understand how these shapes connect—how every square is a rectangle, how every rhombus is a parallelogram, how the whole lineage holds together—then restore the Tree. Otherwise, let the old rules fall.”
+
+The city groaned again, dropping another few feet into the fog.
+
+Ren didn’t hesitate. Stepping past Kaelen, Ren placed the glowing CAD Gauntlet directly against the dark trunk of the Tree of Lineage.
+
+“You’re wrong about one thing, Kaelen,” Ren said, looking back at him as the holographic **Tree of Lineage** exploded into light around them. “These rules aren’t crutches. And they aren’t cages.”
+
+Ren began slotting the seven glowing Sigils into the branches—linking the **Quadrilateral** base up through the **Parallelograms**, branching into **Rectangles**, **Rhombi**, and **Squares**, balancing the **Trapezoids** and **Kites** along the outer conduits.
+
+“Geometry isn’t what limits us,” Ren said as the final conduit snapped into place. “It’s what lets us build high enough to touch the sky without falling.”
+
+A blinding wave of golden-cyan light burst from the **Master Seal**.
+
+The shockwave washed over the entire city, dissolving Kaelen’s violet static into harmless sparks. Across Quadra, every bridge, aqueduct, and tower hummed back to life in perfect harmony. With a triumphant roar of spinning gears, the sky-city stopped sinking—and slowly rose back into the golden sunlight above the clouds.
+
+Lyra, Bram, and Vex cheered as the citizens poured out into the streets below.
+
+Master Vero let out a long, relieved breath—then turned back toward the edge of the platform.
+
+Kaelen stood at the railing, the wind whipping his dark cloak. For a long moment, he stared at the glowing, restored Tree of Lineage. Then, beneath his cracked mask, he let out a quiet, genuine laugh.
+
+“Not bad, Apprentice,” Kaelen murmured. “Maybe Quadra’s future is in better hands than I thought.”
+
+With a salute to Master Vero, Kaelen stepped backward off the ledge, deploying his dark glider as he vanished effortlessly into the high clouds.
+
+Master Vero walked up beside Ren, looking out over the gleaming brass skyline of Quadra City.
+
+“Welcome to the Guild, Architect,” Vero smiled. “Your work is just beginning.”

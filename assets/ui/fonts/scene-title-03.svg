@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 42">
+  <defs>
+    <linearGradient id="st3Cyan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="48%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="st3Gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBE0"/>
+      <stop offset="40%" stop-color="#FAD477"/>
+      <stop offset="100%" stop-color="#B98332"/>
+    </linearGradient>
+    <filter id="st3Emb" x="-5%" y="-20%" width="110%" height="145%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.3" flood-color="#040812" flood-opacity="0.95"/>
+    </filter>
+  </defs>
+  <g filter="url(#st3Emb)">
+    <text x="6" y="27.5" font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="14.5" font-weight="800" letter-spacing="2.2"
+          fill="url(#st3Gold)" stroke="#38220B" stroke-width="0.95" paint-order="stroke">SCENE III / V</text>
+    <polygon points="134,22 139,17 144,22 139,27" fill="#7DD3FC" stroke="#0D2840" stroke-width="0.9"/>
+    <text x="154" y="27.5" font-family="Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
+          font-size="13.5" font-weight="700" letter-spacing="2"
+          fill="url(#st3Cyan)" stroke="#0D2236" stroke-width="0.9" paint-order="stroke">MASTER SEAL · SHATTERED</text>
+  </g>
+</svg>
